@@ -199,6 +199,11 @@ svg text{font-family:Manrope,sans-serif}
 .combo svg{width:16px;height:16px}
 .note{font-size:13px;color:var(--dim)}
 .bnav{display:none}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.zplay{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+@media (max-width:1100px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g3>:last-child{grid-column:1/-1}}
+@media (max-width:900px){.zplay{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.g3{grid-template-columns:minmax(0,1fr)}}
 /* light mode, switched by the sun/moon button; dark stays the default */
 :root[data-mode=light]{color-scheme:light;--bg:#f4f1fa;--bg2:#ece6f8;--glass:rgba(255,255,255,.82);--glass2:#ede6fb;--edge:rgba(90,60,170,.16);--ink:#1d1631;--mute:#5a5372;--dim:#7d7696;--lav:#6234cc;--acc2:#7c4de6;--acc3:#6234cc;--ok:#0f9f6e;--warn:#b7791f;--bad:#d64545}
 [data-mode=light] body::before{background:radial-gradient(900px 600px at 85% 90%,rgba(139,92,246,.14),transparent 60%),radial-gradient(700px 500px at 10% 0%,rgba(139,92,246,.10),transparent 60%),linear-gradient(160deg,#f7f4fd,#f1ecfa 55%,#ebe4f8)}
@@ -619,7 +624,7 @@ function tFile(m,R){const it=m.trainer.items[R.i];
   return `<div class="file">${ic('file')}<div><b>${esc(it[0])}</b><small>${it[1]}</small></div></div><div class="two">${['Всё в порядке','Красный флаг'].map((t,j)=>`<button class="choice ${R.pick!=null?(j===it[2]?'right':R.pick===j?'wrong':''):''}" style="text-align:center" data-pick="${j}" ${R.pick!=null?'disabled':''}>${t}</button>`).join('')}</div>${fb(R,m.trainer,'',' '+it[3])}`}
 function tZones(m,R){const T=m.trainer,it=T.items[R.i];
   const placed=T.zones.map((z,zi)=>`<div class="zone"><h3>${z} уровень</h3>${T.items.slice(0,R.res.length).map((x,k)=>x[1]===zi?`<span class="tag ${R.res[k]?'ok':'no'}">${x[0]}</span>`:'').join('')}</div>`).join('');
-  return `<div class="play" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><div><div class="item">${esc(it[0])}</div><p class="qnum">В какую зону?</p><div class="choices">${T.zones.map((z,j)=>`<button class="choice ${R.pick!=null?(j===it[1]?'right':R.pick===j?'wrong':''):''}" data-pick="${j}" ${R.pick!=null?'disabled':''}>${z}</button>`).join('')}</div>${R.pick!=null?`<div class="fb ${R.ok?'ok':'no'}" style="margin-top:14px"><b>${R.ok?'Верно!':'Не совсем.'}</b> «${it[0]}» — ${T.zones[it[1]].toLowerCase()} уровень.</div><button class="btn" style="margin-top:12px" data-act="tnext">${R.i+1<T.items.length?'Дальше':'Завершить'} ${ic('arrow')}</button>`:''}</div><div class="zones">${placed}</div></div><p class="note" style="margin-top:12px">Красным отмечено то, что ты положил не туда. Пункт всё равно попадает в правильную зону, чтобы запомнить.</p>`}
+  return `<div class="play zplay"><div><div class="item">${esc(it[0])}</div><p class="qnum">В какую зону?</p><div class="choices">${T.zones.map((z,j)=>`<button class="choice ${R.pick!=null?(j===it[1]?'right':R.pick===j?'wrong':''):''}" data-pick="${j}" ${R.pick!=null?'disabled':''}>${z}</button>`).join('')}</div>${R.pick!=null?`<div class="fb ${R.ok?'ok':'no'}" style="margin-top:14px"><b>${R.ok?'Верно!':'Не совсем.'}</b> «${it[0]}» — ${T.zones[it[1]].toLowerCase()} уровень.</div><button class="btn" style="margin-top:12px" data-act="tnext">${R.i+1<T.items.length?'Дальше':'Завершить'} ${ic('arrow')}</button>`:''}</div><div class="zones">${placed}</div></div><p class="note" style="margin-top:12px">Красным отмечено то, что ты положил не туда. Пункт всё равно попадает в правильную зону, чтобы запомнить.</p>`}
 function checker(){
   const g=UI.pw?grade(UI.pw,UI.nick):null;
   return `<section class="card"><h2>Проверь свой пароль</h2><p class="muted small" style="margin:6px 0 12px">Пароль проверяется только в твоём браузере и никуда не отправляется. Лучше не вводить настоящий — придумай похожий.</p>
@@ -650,7 +655,7 @@ function progressPage(){
   const mx=Math.max(1,...days.map(d=>d.v)),doneN=M.filter(m=>mDone(S,m.id)).length,ri=rankOf(S.xp),errT=M.reduce((a,m)=>a+(S.err[m.id]||0),0);
   return `<h1>Достижения</h1><p class="muted" style="margin:6px 0 20px">${S.xp} XP · звание «${RANKS[ri][0]}» · лучшее комбо ×${S.bestCombo}</p>
   <section class="card"><div class="hd"><h2>Активность</h2><span class="muted small">опыт за 7 дней</span></div><div class="bars">${days.map(d=>`<div><span>${d.v||''}</span><i style="height:${Math.round(d.v/mx*85)}%"></i><span>${d.l}</span></div>`).join('')}</div>${S.xp?'':'<p class="note" style="margin:10px 0 0">Здесь появятся столбики, когда ты наберёшь первый опыт.</p>'}</section>
-  <div class="row4" style="margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div class="g3" style="margin-top:16px">
     <section class="card"><div class="hd"><h2>Всего пройдено уроков</h2></div><div class="stat" style="min-height:0"><div class="val">${doneN} из 5</div></div><div style="margin-top:12px">${M.map(m=>`<div class="mrow"><span>${m.id}. ${m.title}</span><b>${Math.round(mProg(m)*100)}%</b><div class="bar"><i style="width:${Math.round(mProg(m)*100)}%"></i></div></div>`).join('')}</div></section>
     <section class="card"><div class="hd"><h2>Ошибки в уроках</h2></div><div class="stat" style="min-height:0"><div class="val">${errT}</div><div class="sub">${errT?'Перечитай брифинг там, где ошибок больше всего':'Пока ни одной ошибки'}</div></div><div style="margin-top:12px">${M.map(m=>`<div class="mrow"><span>${m.id}. ${m.title}</span><b style="color:${S.err[m.id]?'var(--bad)':'var(--mute)'}">${S.err[m.id]||0}</b></div>`).join('')}</div></section>
     <section class="card"><div class="hd"><h2>Звания</h2></div><ul class="ranks">${RANKS.map((r,i)=>`<li class="${i===ri?'me':''}"><span>${i+1}. ${r[0]}</span><span>${r[1]} XP</span></li>`).join('')}</ul></section>
