@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CyberSafe School</title>
+<meta name="claude:search" content="Игровая обучающая платформа по цифровой безопасности для школьников на русском языке. Ученик играет за кибер-агента: проходит пять миссий (пароли, фишинг, соцсети, цифровой след, вредоносное ПО), читает брифинги, решает тренажёры и квизы, получает XP, звания и бейджи. Тёмный дашборд в стиле glassmorphism с фиолетовыми акцентами, графиком опыта, картой миссий и светящимся кубом.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE игра для школьников, но собранная как настоящий продукт: спокойный тёмный штаб агента
+   IDEA пульт кибер-агента из образца: стеклянные панели, статистика, карта операций, светящееся ядро
+   PICTURE карта миссий (маршрут из пяти узлов) и 3D-ядро, которое разгорается с прогрессом
+   COLOUR почти чёрный фиолетовый фон, стекло, фиолетовый #8b5cf6 ведёт, зелёный и янтарный только для статусов
+   TYPE Unbounded для заголовков и цифр + Manrope для текста
+   LAYOUT сайдбар слева и сетка карточек; ниже 900px сайдбар уходит в нижнюю панель, карточки в одну колонку */
+:root{color-scheme:dark;--bg:#130e1d;--bg2:#1b1429;--glass:rgba(120,80,210,.13);--glass2:rgba(150,110,240,.2);--edge:rgba(190,160,255,.13);--lav:#bf9cff;--ink:#f1eff8;--mute:#a7a2bb;--dim:#77728a;--acc:#8b5cf6;--acc2:#a78bfa;--acc3:#c4b5fd;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--r:18px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 85% 90%,rgba(139,92,246,.18),transparent 60%),radial-gradient(700px 500px at 10% 0%,rgba(139,92,246,.12),transparent 60%),linear-gradient(160deg,#1a1229,#130e1d 55%,#0f0b17)}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:0}
+h1{font-size:clamp(24px,3.2vw,34px)}
+h2{font:800 18px/1.25 Manrope,sans-serif;letter-spacing:-.01em;color:var(--lav)}
+h3{font-size:15px}
+p{margin:0 0 10px}
+a{color:var(--acc3)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;max-width:1360px;margin:0 auto;padding:20px max(2vw,16px) 40px}
+.side{background:rgba(38,26,64,.6)!important;position:sticky;top:20px;align-self:start;height:calc(100vh - 40px);display:flex;flex-direction:column;gap:6px;padding:22px 14px;border-radius:24px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px)}
+.logo{display:flex;align-items:center;gap:10px;font:600 16px Unbounded,sans-serif;padding:0 8px 18px}
+.logo svg{width:30px;height:30px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:0;background:none;color:var(--mute);text-align:left;font-weight:600;min-height:44px;text-decoration:none}
+.nav svg{width:20px;height:20px;flex:none}
+.nav:hover{background:var(--glass2);color:var(--ink)}
+.nav.on{background:linear-gradient(90deg,rgba(139,92,246,.9),rgba(124,77,230,.75));color:#fff;box-shadow:0 0 24px rgba(139,92,246,.35)}
+.help{margin-top:auto;padding:14px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);font-size:13px;color:var(--mute)}
+.help b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+.main{display:flex;flex-direction:column;gap:20px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;padding:0 14px;height:46px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);position:relative}
+.search svg{width:18px;height:18px;color:var(--dim)}
+.search input{flex:1;background:none;border:0;color:var(--ink);font:16px Manrope,sans-serif;outline:none}
+.results{position:absolute;left:0;right:0;top:52px;z-index:20;background:#17142400;border-radius:14px}
+.results:not(:empty){background:#1a1727;border:1px solid var(--edge);padding:6px;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.results button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;font-size:14px}
+.results button:hover{background:var(--glass2)}
+.results small{color:var(--dim);display:block}
+.chip{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);font-weight:700;white-space:nowrap}
+.chip svg{width:18px;height:18px;color:var(--acc2)}
+.ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#5b3cc4);font:600 15px Unbounded,sans-serif;border:2px solid rgba(255,255,255,.15);text-decoration:none;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;background:linear-gradient(180deg,#9466f8,#7c4de6);color:#fff;font-weight:700;box-shadow:0 0 22px rgba(139,92,246,.35);text-decoration:none}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:var(--glass);border-color:var(--edge);box-shadow:none;color:var(--ink)}
+.btn svg{width:18px;height:18px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--glass);border:1px solid var(--edge);border-radius:var(--r);padding:20px;backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.hd a:not(.btn),.link{color:var(--acc3);font-size:14px;font-weight:600;background:none;border:0;padding:0;text-decoration:none}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat{position:relative;overflow:hidden;min-height:150px}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(139,92,246,.9),rgba(99,60,200,.9));box-shadow:0 0 18px rgba(139,92,246,.45);margin-bottom:12px}
+.ico svg{width:20px;height:20px;color:#fff}
+.stat .lbl{font-size:14px;color:var(--mute);font-weight:600}
+.stat .val{font:600 clamp(24px,2.4vw,30px) Unbounded,sans-serif;margin:2px 0;white-space:nowrap}
+.stat .sub{font-size:13px;color:var(--mute)}
+.spark{position:absolute;right:12px;bottom:12px;width:44%;height:44px}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7c4de6,#b49cff);box-shadow:0 0 12px rgba(167,139,250,.6);transition:width .5s}
+.row2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+.row3{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.row4{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.9fr);gap:16px}
+.fig{position:relative;min-height:250px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font-family:Manrope,sans-serif}
+.list{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;border:0;background:none;text-align:left;width:100%}
+.li:hover{background:var(--glass2)}
+.li .ico{width:36px;height:36px;margin:0;flex:none}
+.li .t{flex:1;font-weight:700;font-size:14px;line-height:1.3}
+.li .t small{display:block;font-weight:500;color:var(--dim);font-size:13px}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;border:1px solid}
+.p-done{color:#6ee7b7;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.1)}
+.p-go{color:var(--acc3);border-color:rgba(167,139,250,.4);background:rgba(139,92,246,.15)}
+.p-lock{color:var(--dim);border-color:var(--edge);background:var(--glass)}
+.p-new{color:#fcd34d;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.1)}
+.ring{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.ring svg{width:150px;height:150px}
+.ranks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px}
+.ranks li{display:flex;justify-content:space-between;gap:8px}
+.ranks li.me{color:var(--acc3);font-weight:800}
+.ranks span:last-child{color:var(--mute);white-space:nowrap}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);font-size:13px;font-weight:700;text-align:center;min-height:96px;justify-content:center}
+.qa button:hover{background:var(--glass2);border-color:rgba(167,139,250,.4)}
+.qa svg{width:22px;height:22px;color:var(--acc3)}
+.core{display:grid;place-items:center;min-height:200px;perspective:700px}
+.cube{width:96px;height:96px;position:relative;transform-style:preserve-3d;animation:spin 14s linear infinite}
+.cube i{position:absolute;inset:0;border:1px solid rgba(196,181,253,.7);background:rgba(139,92,246,var(--a,.18));box-shadow:inset 0 0 30px rgba(196,181,253,var(--g,.3))}
+.cube i:nth-child(1){transform:translateZ(48px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(48px)}.cube i:nth-child(3){transform:rotateY(90deg) translateZ(48px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(48px)}.cube i:nth-child(5){transform:rotateX(90deg) translateZ(48px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(48px)}
+.cube b{position:absolute;inset:28px;border-radius:6px;background:#e9ddff;box-shadow:0 0 calc(20px + var(--p,0)*50px) calc(4px + var(--p,0)*16px) rgba(167,139,250,.9);opacity:calc(.25 + var(--p,0)*.75);transform:translateZ(0)}
+.core-floor{width:180px;height:30px;margin-top:-6px;border-radius:50%;background:radial-gradient(closest-side,rgba(139,92,246,.55),transparent)}
+@keyframes spin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+.status{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.status svg{width:22px;height:22px;flex:none;color:var(--ok)}
+.map{position:relative;min-height:260px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(139,92,246,.10),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 28px)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .node{cursor:pointer}
+.pop{position:absolute;padding:12px 14px;border-radius:12px;background:rgba(30,26,46,.92);border:1px solid var(--edge);backdrop-filter:blur(10px);font-size:13px;width:200px;pointer-events:auto}
+.pop b{display:block;font-size:14px}
+.pop button{margin-top:6px}
+/* mission view */
+.mhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);font-weight:700;font-size:14px}
+.tab.on{background:rgba(139,92,246,.25);border-color:rgba(167,139,250,.6)}
+.tab .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center}
+.tab .dot.ok{border-color:var(--ok);background:var(--ok)}
+.tab .dot svg{width:12px;height:12px;color:#0b0a12}
+.theory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.theory .card.wide{grid-column:1/-1}
+.theory h3{margin-bottom:10px;color:var(--acc3)}
+.theory ul,.theory ol{margin:0;padding-left:20px}
+.theory li{margin-bottom:6px}
+.callout{border-left:0;background:rgba(139,92,246,.12);border:1px solid rgba(167,139,250,.35)}
+.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.phone{max-width:380px;margin:0 auto;border-radius:30px;padding:14px;background:#0f0d18;border:1px solid var(--edge);box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 40px rgba(139,92,246,.15)}
+.phone .scr{border-radius:20px;background:#161321;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sb{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-weight:700}
+.from{display:flex;align-items:center;gap:10px;font-weight:800}
+.from i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:#2a2340;color:var(--acc3)}
+.from small{display:block;color:var(--dim);font-weight:600}
+.bubble{background:#231d36;border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:15px}
+.bubble u{color:#93c5fd;text-decoration-color:rgba(147,197,253,.5);overflow-wrap:anywhere}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{min-height:48px;padding:12px 16px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);text-align:left;font-weight:600;font-size:15px}
+.choice:hover:not([disabled]){border-color:rgba(167,139,250,.6);background:var(--glass2)}
+.choice.right{border-color:var(--ok);background:rgba(52,211,153,.12)}
+.choice.wrong{border-color:var(--bad);background:rgba(248,113,113,.12)}
+.choice[disabled]{cursor:default}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fb{padding:14px 16px;border-radius:12px;font-size:15px}
+.fb.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35)}
+.fb.no{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35)}
+.fb b{display:block;margin-bottom:2px}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps i{flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.1)}
+.steps i.ok{background:var(--ok)}.steps i.no{background:var(--bad)}.steps i.cur{background:var(--acc2)}
+.qnum{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:6px}
+.qtext{font:600 clamp(17px,1.8vw,21px)/1.35 Unbounded,sans-serif;margin-bottom:16px;letter-spacing:-.01em}
+.pw{display:flex;gap:8px}
+.pw input,.field input{flex:1 0 auto;height:50px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.25);color:var(--ink);padding:0 14px;font:16px Manrope,sans-serif;width:100%}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 6px}
+.meter i{height:10px;border-radius:6px;background:rgba(255,255,255,.08)}
+.verdict{font:600 22px Unbounded,sans-serif}
+.checks{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.checks li{display:flex;gap:8px;align-items:flex-start}
+.checks svg{width:18px;height:18px;flex:none;margin-top:2px}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:14px;color:var(--mute);font-weight:600}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.zone{border-radius:14px;padding:12px;border:1px dashed var(--edge);min-height:140px;background:rgba(0,0,0,.15)}
+.zone h3{font-size:13px;margin-bottom:8px}
+.zone .tag{display:inline-block;margin:0 6px 6px 0;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:700}
+.tag.ok{background:rgba(52,211,153,.14);color:#a7f3d0}.tag.no{background:rgba(248,113,113,.14);color:#fecaca}
+.item{font:600 clamp(17px,2vw,22px) Unbounded,sans-serif;text-align:center;padding:26px 16px;border-radius:16px;background:rgba(139,92,246,.12);border:1px solid rgba(167,139,250,.35);margin-bottom:14px;overflow-wrap:anywhere}
+.file{display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;background:#161321;border:1px solid var(--edge);margin-bottom:14px}
+.file svg{width:44px;height:44px;flex:none;color:var(--acc3)}
+.file b{display:block;font-size:16px;overflow-wrap:anywhere}
+.file small{color:var(--mute);font-size:14px}
+.done{text-align:center;padding:24px 10px}
+.done .big{font:600 clamp(36px,5vw,54px) Unbounded,sans-serif;color:var(--acc3);text-shadow:0 0 30px rgba(167,139,250,.6)}
+.src{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.src li{padding:14px 16px;border-radius:12px;background:var(--glass);border:1px solid var(--edge)}
+.src a{overflow-wrap:anywhere;font-size:14px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.badge{text-align:center;padding:22px 14px}
+.badge svg.medal{width:84px;height:84px;margin-bottom:10px}
+.badge.off{opacity:.45}
+.badge.off svg.medal{filter:grayscale(1)}
+.badge b{display:block;font-size:15px}
+.badge small{color:var(--mute);font-size:13px;display:block;margin-top:4px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mcard{display:flex;flex-direction:column;gap:10px;text-align:left;border:1px solid var(--edge);color:var(--ink)}
+.mcard:hover:not(.locked){border-color:rgba(167,139,250,.55)}
+.mcard.locked{opacity:.55}
+.mcard .meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.toast{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.toast div{max-width:min(420px,calc(100vw - 32px));padding:12px 16px;border-radius:14px;background:rgba(30,26,46,.95);border:1px solid rgba(167,139,250,.5);box-shadow:0 0 30px rgba(139,92,246,.35);font-weight:700;animation:pop .35s ease-out}
+.toast div em{font-style:normal;color:var(--acc3);font-family:Unbounded,sans-serif}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(5,4,10,.7);display:grid;place-items:center;padding:16px}
+.modal .card{max-width:420px;text-align:center;background:#1a1727}
+.combo{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#fcd34d;font-size:14px}
+.combo svg{width:16px;height:16px}
+.note{font-size:13px;color:var(--dim)}
+.bnav{display:none}
+/* light mode, switched by the sun/moon button; dark stays the default */
+:root[data-mode=light]{color-scheme:light;--bg:#f4f1fa;--bg2:#ece6f8;--glass:rgba(255,255,255,.82);--glass2:#ede6fb;--edge:rgba(90,60,170,.16);--ink:#1d1631;--mute:#5a5372;--dim:#7d7696;--lav:#6234cc;--acc2:#7c4de6;--acc3:#6234cc;--ok:#0f9f6e;--warn:#b7791f;--bad:#d64545}
+[data-mode=light] body::before{background:radial-gradient(900px 600px at 85% 90%,rgba(139,92,246,.14),transparent 60%),radial-gradient(700px 500px at 10% 0%,rgba(139,92,246,.10),transparent 60%),linear-gradient(160deg,#f7f4fd,#f1ecfa 55%,#ebe4f8)}
+[data-mode=light] .side{background:rgba(255,255,255,.85)!important}
+[data-mode=light] .card{box-shadow:0 1px 2px rgba(60,30,120,.06),0 8px 24px rgba(60,30,120,.06)}
+[data-mode=light] .hero{background:linear-gradient(135deg,#e9defd,#f6f1ff)}
+[data-mode=light] .results:not(:empty),[data-mode=light] .pop,[data-mode=light] .modal .card,[data-mode=light] .toast div{background:#fff;color:var(--ink)}
+[data-mode=light] .bnav{background:rgba(255,255,255,.94)}
+[data-mode=light] .phone{background:#e8e2f5;box-shadow:0 20px 40px rgba(60,30,120,.15)}
+[data-mode=light] .phone .scr,[data-mode=light] .file{background:#fff}
+[data-mode=light] .bubble{background:#efe9fb}
+[data-mode=light] .bubble u{color:#2563eb}
+[data-mode=light] .from i{background:#e6dcfb;color:var(--lav)}
+[data-mode=light] .pw input,[data-mode=light] .field input{background:#fff}
+[data-mode=light] .zone{background:#faf8fe}
+[data-mode=light] .bar,[data-mode=light] .meter i,[data-mode=light] .steps i:not(.ok):not(.no):not(.cur){background:rgba(90,60,170,.12)}
+[data-mode=light] .p-done,[data-mode=light] .tag.ok{color:#047857}
+[data-mode=light] .p-new{color:#a16207}
+[data-mode=light] .tag.no{color:#b91c1c}
+[data-mode=light] .combo{color:#b45309}
+[data-mode=light] .item{background:#efe7fe}
+[data-mode=light] .done .big{text-shadow:none}
+[data-mode=light] #ring text:first-of-type,[data-mode=light] .node text{fill:var(--ink)}
+[data-mode=light] .node circle:nth-of-type(2){fill:#fff}
+[data-mode=light] #chart line{stroke:rgba(90,60,170,.15)}
+[data-mode=light] #chart text,[data-mode=light] #ring text{paint-order:normal}
+[data-mode=light] .map{background:radial-gradient(circle at 50% 50%,rgba(139,92,246,.08),transparent 70%),repeating-linear-gradient(0deg,rgba(90,60,170,.06) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(90,60,170,.06) 0 1px,transparent 1px 28px)}
+[data-mode=light] .cube i{border-color:rgba(124,77,230,.7)}
+[data-mode=light] .core-floor{background:radial-gradient(closest-side,rgba(139,92,246,.35),transparent)}
+[data-mode=light] #chart rect{fill:#7c4de6}
+[data-mode=light] #chart text[fill="#c4b5fd"]{fill:var(--lav)}
+[data-mode=light] #ring circle:first-of-type{stroke:rgba(90,60,170,.12)}
+.modebtn{width:46px;justify-content:center;padding:0;cursor:pointer;color:var(--ink)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:20px;align-items:center;padding:28px;background:linear-gradient(135deg,rgba(124,77,230,.28),rgba(60,36,110,.35));min-height:250px}
+.hero h1{margin-bottom:8px}
+.hero .core{min-height:190px}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:8px;color:var(--lav);font-weight:700;text-decoration:none;min-height:44px}
+.back svg{width:20px;height:20px;transform:scaleX(-1)}
+.lpill{padding:8px 16px;border-radius:12px;background:var(--glass2);color:var(--lav);font-weight:800;white-space:nowrap}
+.lprog{max-width:520px;margin:10px auto 0;padding:14px 18px}
+.lprog .row{display:flex;justify-content:space-between;font-size:14px;color:var(--lav);font-weight:700;margin-bottom:8px}
+.ltitle{text-align:center;margin:22px 0 6px}
+.lgoal{text-align:center;color:var(--mute);margin:0 auto 4px;max-width:640px}
+.tabs.center{justify-content:center}
+.choices.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.last{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}
+.last .ico{width:52px;height:52px;margin:0;flex:none}
+.bars{display:flex;align-items:flex-end;gap:clamp(8px,3vw,28px);height:230px;padding:10px 4px 0;border-left:1px solid var(--edge);border-bottom:1px solid var(--edge)}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:12px;color:var(--mute);font-weight:700}
+.bars i{display:block;width:100%;max-width:56px;border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,#b49cff,#6d3fd6);box-shadow:0 0 14px rgba(167,139,250,.4);min-height:3px}
+.bars span{white-space:nowrap}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:14px;margin-bottom:12px}
+.mrow .bar{grid-column:1/-1}
+.mrow b{font-weight:700}
+.about{max-width:860px}
+.more{margin-top:16px;font-size:14px;color:var(--mute)}
+.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--lav)}
+.more ul{margin:0;padding-left:20px}
+.steps2{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.steps2 li{display:flex;flex-direction:column;gap:8px}
+.steps2 li>span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--edge);font-weight:800;color:var(--lav)}
+.steps2 li.ok>span{background:var(--acc);border-color:var(--acc);color:#fff}
+.steps2 svg{width:16px;height:16px}
+@media (max-width:900px){.steps2{grid-template-columns:minmax(0,1fr)}.steps2 li{flex-direction:row}}
+.about p,.about li{color:var(--ink)}
+.about ul{padding-left:20px;margin:0}
+@media (prefers-reduced-motion:reduce){.cube{animation:none;transform:rotateX(-22deg) rotateY(35deg)}.toast div{animation:none}}
+@media (max-width:1200px){.row2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.row4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row4>:nth-child(2){grid-column:1/-1;order:-1}}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);padding-bottom:96px}.side{display:none}.row2,.row3,.play{grid-template-columns:minmax(0,1fr)}.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(16,14,25,.92);border-top:1px solid var(--edge);backdrop-filter:blur(16px)}.bnav .nav{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}.bnav .nav.on{box-shadow:none}.toast{bottom:84px}}
+@media (max-width:600px){.hero{grid-template-columns:minmax(0,1fr);padding:20px}.hero .core{min-height:150px;order:-1}.choices.g2{grid-template-columns:minmax(0,1fr)}.grid4{gap:10px}.stat{min-height:130px;padding:16px}.spark{display:none}.row4{grid-template-columns:minmax(0,1fr)}.theory{grid-template-columns:minmax(0,1fr)}.zones{grid-template-columns:minmax(0,1fr)}.qa{grid-template-columns:repeat(2,minmax(0,1fr))}.ring{grid-template-columns:minmax(0,1fr);justify-items:center}.mhead{grid-template-columns:minmax(0,1fr)}.chip.xp{display:none}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="top">
+      <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input id="q" placeholder="Найти тему, например «2FA»" autocomplete="off"><div class="results" id="res"></div></label>
+      <button class="chip modebtn" id="modeBtn" data-act="mode" aria-label="Сменить тему"></button>
+      <div class="chip xp" id="chipRank"></div>
+      <a class="ava" id="ava" href="#profile" title="Профиль">А</a>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<nav class="bnav" id="bnav"></nav>
+<div class="toast" id="toast"></div>
+<div id="modal"></div>
+<script>
+{
+const I={
+home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+target:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
+dumb:'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12',
+award:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14l-1.5 7 5-3 5 3-1.5-7',
+user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+key:'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12l9-9M17 6l3 3M14.5 8.5l2 2',
+mail:'M3 6h18v12H3zM3 6l9 7 9-7',
+users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3',
+print:'M12 4a7 7 0 0 0-7 7v3M19 11a7 7 0 0 0-3-5.7M12 8a3 3 0 0 0-3 3v4a6 6 0 0 0 1 3M15 11v3a9 9 0 0 1-1 4M12 11v4',
+bug:'M8 8h8v8a4 4 0 0 1-8 0zM9 4l2 3M15 4l-2 3M4 12h4M16 12h4M5 18l3-2M19 18l-3-2M5 7l3 2M19 7l-3 2',
+lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+check:'M5 12l5 5 9-10',
+x:'M6 6l12 12M18 6L6 18',
+zap:'M13 2L4 14h7l-1 8 9-12h-7z',
+help:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01',
+book:'M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-2 1',
+flame:'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3-1-3 0-6 0-8z',
+arrow:'M5 12h14M13 6l6 6-6 6',
+file:'M6 2h8l5 5v15H6zM14 2v5h5',
+shield:'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z',
+sun:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'
+};
+const ic=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${I[n]}"/></svg>`;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== Контент из исследования ===== */
+const M=[
+{id:1,icon:'key',title:'Безопасные пароли',lvl:'Начальный',goal:'Придумывать длинные надёжные пароли, хранить их в менеджере паролей и включать 2FA',
+theory:[
+['Почему простой пароль — открытая дверь','<p>Представь, что пароль — это замок на двери твоей комнаты. Если замок простой, его подберёт любой.</p><p><b>Как воруют пароли.</b> Взломщики давно не угадывают пароли вручную: это делают программы-боты, которые перебирают самые ходовые слова и их сочетания.</p><p>Можно насобирать информацию о человеке — имя, дату рождения, кличку кота, любимую команду. Если страница в соцсети открыта всем, узнать это легко.</p><p>А можно не гадать вовсе: сайты иногда взламывают, и списки паролей оказываются в открытом доступе. Если у тебя один пароль везде, одна утечка открывает сразу все аккаунты.</p>',1],
+['Что делает пароль надёжным','<ul><li><b>Длина</b> — минимум 10–12 символов, а лучше больше.</li><li><b>Разные символы</b> — заглавные и строчные буквы, цифры, значки вроде !, ? или %.</li><li><b>Без «хитрых» замен</b> вроде нуля вместо «О» — программы для взлома их давно знают.</li><li><b>Без всем известных вариантов</b> — «12345», «qwerty», «password1» ломаются за секунды.</li><li><b>Разные пароли для разных сайтов.</b></li></ul><p class="small muted">По современным рекомендациям важнее длина, а не количество странных значков. Менять пароль «на всякий случай» по расписанию не обязательно — меняй, когда есть повод, например сервис сообщил об утечке.</p>'],
+['Менеджер паролей — цифровой сейф','<p>Запоминать десятки сложных паролей не нужно. Для этого есть менеджеры паролей (Bitwarden, KeePass и др.):</p><ul><li>хранят все пароли в зашифрованном виде;</li><li>тебе нужно помнить только один главный (мастер) пароль;</li><li>сами создают сложные комбинации и подставляют их при входе.</li></ul>'],
+['Вторая линия обороны: 2FA','<p>Даже если хакер узнает пароль, он не войдёт, если включена двухфакторная аутентификация. Вход состоит из двух шагов:</p><ol><li><b>Что ты знаешь</b> — пароль.</li><li><b>Чем ты владеешь</b> — телефон: код из приложения-аутентификатора, SMS или push-уведомление.</li></ol><p>Всегда включай 2FA на почте, в соцсетях и в игровых аккаунтах.</p>'],
+['Если тебе 12–17','<p>Аккаунты в играх и соцсетях — тоже цель для взлома, не только банковские. И даже лучшему другу не стоит говорить пароль «на минутку», как бы он ни просил.</p>',1,1]
+],
+trainer:{type:'pass',title:'Password Checker',intro:'Сначала угадай, к какой категории относится каждый пароль. Потом проверь свой собственный.',
+items:[['123456','weak','В списке самых частых паролей, только цифры.'],['parol2024','weak','Словарное слово «пароль» с минимальными изменениями.'],['Anna1990','weak','Имя и дата рождения — несмотря на разные типы символов.'],['rekaptica2088','mid','13 символов, но всего 2 типа символов. Одна длина не спасает.'],['gT7$qL2v','mid','Четыре типа символов, но всего 8 знаков — это диапазон «среднего».'],['Osen!Kamень42Свет','strong','17 символов, слова не связаны по смыслу, разные типы символов.'],['qwerty','weak','Классика из топ-списков слитых паролей.'],['Xz9!mVq3Lp#7','strong','12 символов, случайный набор, все типы символов.']]},
+quiz:[
+['Какой из этих паролей самый надёжный?',['qwerty12345','Anna1990','Xz9!mVq3Lp#7','password1'],2,'12 случайных символов всех типов. Остальные — из топ-списков или построены на имени и дате.'],
+['Почему не стоит использовать один пароль в разных местах?',['Его сложнее запомнить, если сайтов много','При утечке с одного сайта под угрозой все аккаунты','Сервисы могут заблокировать такой аккаунт'],1,'Одна утечка открывает все аккаунты с этим паролем.'],
+['Что такое двухфакторная аутентификация?',['Пароль, который состоит из двух частей','Второй шаг после пароля: код из SMS или отпечаток','Два разных пароля, которые вводят по очереди'],1,'2FA добавляет второй шаг: то, чем ты владеешь, — телефон или отпечаток.'],
+['Где безопаснее всего хранить пароли?',['В заметках на телефоне','На листке возле компьютера','В менеджере паролей'],2,'Менеджер хранит пароли в зашифрованном виде, а помнить нужно только мастер-пароль.'],
+['Чем можно проверить, не «утёк» ли твой пароль?',['Антивирусом на компьютере','Сервисом проверки утечек данных','Диспетчером задач Windows'],1,'Например, Have I Been Pwned показывает, попадала ли почта в известные утечки.'],
+['Что точно не стоит использовать в пароле?',['Своё имя и дату рождения','Случайный набор символов','Фразу из несвязанных слов'],0,'Имя и дату рождения легко узнать из открытой страницы в соцсети.']
+],
+src:[['Google Safety Center — двухэтапная аутентификация','https://safety.google/intl/en/safety/authentication/'],['Kaspersky — советы по созданию надёжных паролей','https://www.kaspersky.ru/resource-center/threats'],['Новости ООН','https://news.un.org/ru/story/2025/10/1466623'],['ЦИФРАтека — Психология фишинга','https://cifrateka.ru/articles/psikhologiya-fishinga-kak-protivostoyat-moshennikam'],['NIST SP 800-63B — Digital Identity Guidelines','https://doi.org/10.6028/NIST.SP.800-63b'],['Have I Been Pwned — проверка утечек','https://haveibeenpwned.com']]},
+
+{id:2,icon:'mail',title:'Фишинг',lvl:'Базовый',goal:'Замечать поддельные ссылки и сайты и не поддаваться на «срочно!»',
+theory:[
+['История из игрового чата','<p>Подростку в игровом чате пишет «модератор сервера»: аккаунт скоро заблокируют за нарушение, чтобы всё уладить, нужно перейти по ссылке и «подтвердить личность». Никакой это не модератор — обычная форма, которая ворует логин и пароль. Через час аккаунт со всеми скинами и прогрессом пропадает.</p><p>Это называется <b>фишингом</b> — от английского fishing, «рыбалка». Мошенники не ломают сложную защиту: они закидывают «удочку» с наживкой и ждут, пока человек сам отдаст пароль или данные карты.</p>',1],
+['Основные виды','<ul><li><b>Email-фишинг</b> — поддельные письма «от банка» или от любимого сервиса.</li><li><b>Смишинг</b> — то же самое в SMS и мессенджерах.</li><li><b>Вишинг</b> — звонок «от службы безопасности банка» с просьбой что-то продиктовать.</li><li><b>Целевой фишинг</b> — обман «под тебя»: мошенник заранее узнаёт имя, школу, увлечения из соцсетей.</li></ul>'],
+['Красные флаги','<ul><li><b>Срочность:</b> «Аккаунт удалят через 2 часа!» — чтобы ты действовал на эмоциях.</li><li><b>Подозрительные ссылки:</b> адрес отличается на одну-две буквы (vk-security.ru вместо vk.com, g00gle.com вместо google.com).</li><li><b>Бесплатный сыр:</b> бесплатная игровая валюта, скидки 90%, редкие предметы.</li><li><b>Ошибки и обезличенность:</b> опечатки, «Уважаемый пользователь» вместо имени.</li></ul>'],
+['Как реагировать','<ol><li><b>Замри и проверь:</b> не переходи по ссылкам и ничего не скачивай.</li><li><b>Проверь адрес</b> в адресной строке.</li><li><b>Иди прямым путём:</b> закрой сообщение, зайди на официальный сайт или в приложение сам и спроси там.</li></ol>'],
+['Если ты уже попался','<ul><li>Не молчи и не стыдись: расскажи родителям, учителю или другу. Чем раньше, тем меньше ущерб.</li><li>Зайди на настоящий сайт сам (не по ссылке) и смени пароль. Если такой же пароль стоит на других сайтах — смени и там.</li><li>Включи двухфакторную проверку.</li><li>Если вводил данные карты — сразу скажи взрослому и позвони в банк по номеру с обратной стороны карты, а не из сообщения.</li></ul>',1,1]
+],
+trainer:{type:'phish',title:'Phishing Simulator',intro:'Тебе пришло 5 сообщений. Реши для каждого: обман или безопасно.',
+items:[
+['Game Support','игровой чат','Твой аккаунт в игре будет заблокирован через 24 часа. Подтверди личность: <u>game-support-verify.net</u>',1,'Срочность и фальшивый домен. Настоящая поддержка не просит «подтвердить личность» по ссылке.'],
+['Классный руководитель','школьный чат','Напоминание: родительское собрание завтра в 18:00, кабинет 204.',0,'Нет ссылок и нет запроса данных — обычное сообщение.'],
+['Google','SMS','Обнаружена подозрительная активность в Google-аккаунте. Войдите: <u>accounts-google-secure.com</u>',1,'Поддельный домен: настоящий адрес — google.com, а не accounts-google-secure.com.'],
+['Айгерим','мессенджер','Привет! Это Айгерим, скинь код из SMS? Мне для входа нужен',1,'Так выглядит взлом аккаунта друга. Код из SMS — ключ от твоего аккаунта, его никому не отправляют. Уточни у друга другим способом.'],
+['Почта','SMS','Заказ №48213 передан в доставку. Трек-номер — в приложении почты.',0,'Нет подозрительных ссылок: тебя отправляют в официальное приложение, которое ты откроешь сам.']]},
+quiz:[
+['Какой признак чаще всего выдаёт фишинг?',['Сообщение от незнакомой компании','Требование срочно что-то сделать','Длинный текст без картинок'],1,'Срочность нужна мошенникам, чтобы ты действовал на эмоциях и не успел подумать.'],
+['Чем смишинг отличается от обычного фишинга?',['Обман идёт через поддельный сайт','Обман идёт через SMS или мессенджер','Обман идёт через телефонный звонок'],1,'Смишинг — от SMS: тот же обман, но в сообщениях. Обман по телефону называется вишингом.'],
+['Друг в соцсети просит прислать код из SMS. Что делать?',['Отправить, это же друг','Не отправлять и уточнить у друга по-другому','Отправить, но только половину кода'],1,'Аккаунт друга мог быть взломан. Позвони ему или спроси лично.'],
+['Ты случайно ввёл пароль на поддельном сайте. Что делать первым делом?',['Подождать: вдруг ничего не случится','Сразу сменить пароль и сказать взрослому','Удалить письмо и забыть о нём'],1,'Зайди на настоящий сайт сам, смени пароль и расскажи взрослому. Чем быстрее, тем меньше ущерб.'],
+['Звонок от «службы безопасности банка» с просьбой продиктовать код из SMS — это:',['Вишинг','Смишинг','Целевой фишинг'],0,'Вишинг — обман по телефону (voice).']
+],
+src:[['Kaspersky IT Encyclopedia — What is phishing?','https://encyclopedia.kaspersky.com/glossary/phishing/'],['ЦИФРАтека — Психология фишинга: как противостоять мошенникам','https://cifrateka.ru/articles/psikhologiya-fishinga-kak-protivostoyat-moshennikam'],['AdGuard — Как распознать фишинговые письма (2024)','https://adguard.com/ru/blog/how-to-identify-phishing-emails.html']]},
+
+{id:3,icon:'users',title:'Личные границы в соцсетях',lvl:'Средний',goal:'Думать перед публикацией: что видно на фото и кому ты пишешь',
+theory:[
+['Что скрывает один кадр','<p>Ты купил билет на концерт, сделал радостное селфи и выложил в сторис. В уголок кадра попал QR-код с билета. Через полчаса на входе сканер пишет: «Билет уже погашен». Кто-то из подписчиков просто отсканировал код с твоей фотографии.</p><p>Так же используют скидочные купоны, посадочные талоны и фото школьных пропусков. Соцсети кажутся уютной комнатой, но на деле это большая площадь: всё, что ты выкладываешь, может увидеть и сохранить кто угодно. <b>Всё, что попало в сеть, очень трудно вернуть.</b></p>',1],
+['Главные опасности','<ul><li><b>Овершеринг</b> — когда выкладываешь каждый шаг: где ты сейчас, фото документов, расписание кружков, дорогу до школы.</li><li><b>Доксинг</b> — кто-то нарочно собирает твой адрес, телефон или переписки и выкладывает их, чтобы унизить или запугать.</li><li><b>Страницы-клоны</b> — мошенники копируют твою страницу и просят у друзей деньги «в долг».</li></ul>'],
+['Правила цифровой дистанции','<ol><li><b>Правило площади:</b> перед публикацией спроси себя: «Я бы повесил это на огромный баннер в центре города?» Если нет — не выкладывай.</li><li><b>Нулевой доступ для посторонних:</b> закрытый профиль — нормальная привычка. В настройках Telegram, VK и других приложений скрой номер телефона от тех, кого нет в контактах.</li><li><b>Двойная проверка неожиданных просьб:</b> если друг пишет «срочно переведи деньги» или «пришли код из SMS», сначала позвони ему.</li></ol>'],
+['Если что-то пошло не так','<p>Если малознакомый человек слишком много расспрашивает о тебе или пугает чем-то — это повод рассказать родителям или взрослому, которому ты доверяешь. Это не «стукачество», а нормальная защита.</p>',0,1]
+],
+trainer:{type:'hook',title:'4 крючка мошенников',intro:'Четыре ситуации из соцсетей. Выбери, как поступишь.',
+items:[
+['Знакомый','личные сообщения','Привет! Я участвую в конкурсе, не хватает двух голосов, проголосуй вот тут 👉 <u>vote-konkurs.online</u>. Там надо войти через свой аккаунт.',['Перейти по ссылке и войти, чтобы помочь','Спросить знакомого другим способом, писал ли он','Переслать ссылку в общий чат класса'],1,'Крючок «Срочно проголосуй». Скорее всего, страницу знакомого уже украли. Если введёшь пароль, такие же сообщения уйдут твоим друзьям.'],
+['Тест «Кто ты из сериала»','публикация в ленте','Ответь на 3 вопроса и узнай своего персонажа! 1) Как звали твоего первого питомца? 2) В каком городе родилась твоя мама? 3) Твоя любимая учительница?',['Ответить: это же просто весёлый тест','Пропустить: это контрольные вопросы для паролей','Ответить, но только на первый вопрос'],1,'Такие вопросы — популярные контрольные вопросы для восстановления пароля. Отвечая, ты подсказываешь мошенникам.'],
+['Неизвестный','личные сообщения','Смотри, что про тебя выложили... 😱 <u>clck-photo.site/you</u>',['Сразу открыть ссылку, чтобы разобраться','Не открывать и сказать взрослому, если тревожно','Ответить грубо, а потом открыть ссылку'],1,'Крючок на эмоции: пока ты испуган или зол, трудно думать трезво. Сначала остановись, потом решай.'],
+['Новый подписчик','личные сообщения','О, ты тоже в 11-й школе? А в каком районе живёшь? Во сколько обычно заканчиваются уроки?',['Ответить: он вроде дружелюбный и свой','Не рассказывать и сказать взрослому, если не отстаёт','Отправить фото школы, чтобы он её нашёл'],1,'Вхождение в доверие: каждый ответ кажется пустяком, но вместе они складываются в подробный портрет — школа, район, привычки.']]},
+quiz:[
+['Ты купил билет на мероприятие и хочешь выложить фото. Как сделать это безопасно?',['Закрыть на фото QR-код, штрихкод и номер билета','Замазать на фото только свою фамилию','Выложить скриншот письма о покупке'],0,'По QR-коду, штрихкоду или номеру билета можно пройти на мероприятие, и их легко отсканировать с фото.'],
+['Друг присылает ссылку с просьбой проголосовать за него в конкурсе. Твои действия?',['Войти через свой аккаунт, чтобы помочь','Спросить друга другим способом, писал ли он','Переслать ссылку в общий чат класса'],1,'«Проголосуй за меня» — частая схема кражи аккаунтов. Друг может даже не знать, что от его имени рассылают ссылки.'],
+['Почему тесты вроде «Узнай имя ангела-хранителя по девичьей фамилии матери» могут быть опасны?',['Они сильно нагружают и греют смартфон','Они собирают ответы на секретные вопросы','Они сами оформляют платную подписку'],1,'Ответы на такие вопросы часто используют как контрольные слова для восстановления пароля.'],
+['Какая информация в открытом профиле опаснее всего?',['Список любимых треков и исполнителей','Фото билетов, геопозиция и номер школы','Подборка сохранённых мемов и видео'],1,'Когда видно, где ты, куда ходишь и где учишься, тебя проще найти и обмануть.']
+],
+src:[['EFF — Surveillance Self-Defense: Social Media Privacy','https://ssd.eff.org'],['Kaspersky Daily — настройки приватности в мессенджерах и соцсетях','https://www.kaspersky.ru/blog/'],['ЦИФРАтека — психологические уловки в социальных сетях','https://cifrateka.ru/']]},
+
+{id:4,icon:'print',title:'Цифровой след и данные',lvl:'Продвинутый',goal:'Не отдавать сервисам лишние данные и проверять разрешения приложений',
+theory:[
+['Куда уходят твои данные','<p>Каждый раз, когда ты скачиваешь приложение, регистрируешься на сайте или включаешь геолокацию, ты оставляешь <b>цифровой след</b>: аккаунты, лайки, поиск, фото, места, где ты бывал.</p><p>Бесплатный сайт с онлайн-тестами просит логин, почту, телефон, дату рождения и домашний адрес. Зачем тесту адрес? Незачем. Но если сайт взломают или владельцы продадут базу, всё это окажется у спамеров и мошенников. Одна почта почти безвредна, а имя + телефон + город + дата рождения помогают мошеннику убедительно сыграть «сотрудника банка».</p>',1],
+['Три зоны конфиденциальности','<ul><li><b>Секретный уровень</b> — данные из документов: ФИО вместе с паспортом, СНИЛС, ИНН, точная дата рождения. Утечка грозит чужими долгами на твоё имя и взломом важных сервисов.</li><li><b>Личный уровень</b> — как с тобой связаться: телефон, домашний адрес, личная почта, номер школы, постоянный маршрут.</li><li><b>Невидимый уровень</b> — собирается автоматически: IP-адрес, GPS-геолокация, история поиска, cookie-файлы.</li></ul>'],
+['Правило «Ничего лишнего»','<ul><li><b>Звёздочка — твой ориентир:</b> заполняй только обязательные поля.</li><li><b>Ревизия разрешений:</b> зачем фонарику доступ к контактам и геолокации? Отключи лишнее или удали приложение.</li><li><b>Открытый Wi-Fi:</b> в кафе и транспорте не вводи пароли и данные карты — надёжнее мобильный интернет.</li><li><b>«Мусорная» почта</b> для одноразовых регистраций и скидочных карт.</li></ul>',0,1]
+],
+trainer:{type:'zones',title:'Три зоны данных',intro:'Разложи данные по трём уровням: к какой зоне относится каждый пункт?',
+zones:['Секретный','Личный','Невидимый'],
+items:[['Номер паспорта',0],['Номер телефона',1],['IP-адрес устройства',2],['СНИЛС',0],['Домашний адрес',1],['История поиска',2],['Точная дата рождения',0],['Номер школы',1],['GPS-геолокация',2],['ИНН',0],['Личная почта',1],['Cookie-файлы',2]]},
+quiz:[
+['Сайт продаёт цифровой товар и требует домашний адрес, хотя доставки нет. Как поступить?',['Указать настоящий адрес, иначе не сработает','Пропустить поле или не пользоваться сервисом','Написать вместо него адрес своей школы'],1,'Правило «Ничего лишнего»: давай только те данные, без которых сервис не может работать.'],
+['Почему опасно вводить пароли и данные карты в бесплатном Wi-Fi в кафе?',['Такая сеть быстрее сажает батарею','Данные в открытой сети могут перехватить','Сервис спишет деньги за интернет'],1,'В общественных сетях данные иногда не защищены, а бывают и поддельные точки доступа с похожим названием.'],
+['Приложение «Заметки» просит доступ к контактам и геолокации. Какое решение верное?',['Разрешить, чтобы заметки работали быстрее','Отклонить: заметкам это не нужно','Разрешить, но только на ночное время'],1,'Чем меньше разрешений, тем меньше данных о тебе может утечь.'],
+['Что такое «цифровой след»?',['Графический ключ для разблокировки телефона','Всё, что ты оставляешь о себе в интернете','История ремонтов твоего устройства'],1,'Поиск, места, публикации, лайки и данные из анкет при регистрации.']
+],
+src:[['NIST Privacy Framework','https://www.nist.gov/privacy-framework'],['ISO/IEC 27701 — управление информацией о приватности','https://www.iso.org/standard/71670.html'],['Kaspersky Resource Center — цифровой след','https://www.kaspersky.ru/resource-center']]},
+
+{id:5,icon:'bug',title:'Вредоносное ПО',lvl:'Экспертный',goal:'Узнавать скрытые вирусы и безопасно скачивать игры и программы',
+theory:[
+['От громких баннеров к тихим шпионам','<p>Раньше вирусы шумели: блокировали экран и требовали SMS. Сегодня многие вредоносные программы (malware) ведут себя тихо, чтобы ты как можно дольше ничего не замечал.</p><p>Тебе нужен видеоредактор или чит для игры. Сайт обещает «Скачать бесплатно, без вирусов». При установке ошибка и совет: «Отключи антивирус, он ошибочно блокирует установку!» Ты отключаешь защиту — и на компьютер тихо проникает стиллер, который ворует пароли, или майнер, который добывает чужую криптовалюту.</p>',1],
+['Современные угрозы','<ul><li><b>Стиллеры</b> — крадут сохранённые пароли из браузера, куки и платёжные данные.</li><li><b>Майнеры</b> — тайком нагружают процессор и видеокарту: устройство тормозит, греется, быстро разряжается.</li><li><b>Шпионы</b> — следят за нажатиями клавиш, делают скриншоты, могут получить доступ к камере и микрофону.</li><li><b>Трояны</b> — маскируются под моды, читы и пиратские программы.</li><li><b>Вымогатели</b> — шифруют фото и документы и требуют деньги. Платить не советуют: нет гарантии, что файлы вернут.</li></ul>'],
+['5 красных флагов','<ol><li><b>Просят отключить антивирус</b> — честные разработчики так не делают.</li><li><b>Двойное расширение:</b> Photo.jpg.exe — это программа, а не картинка. Включи показ расширений в проводнике.</li><li><b>Пароль на архиве из интернета:</b> антивирус не может проверить, что внутри.</li><li><b>Внезапный шум и нагрев ПК</b> без тяжёлых программ — возможно, майнер. Проверь антивирусом.</li><li><b>Сомнительные источники:</b> моды, читы и «взломанные» программы из незнакомых Telegram-каналов.</li></ol>'],
+['Правила цифровой самообороны','<ol><li><b>Только официальные источники:</b> App Store, Google Play, Steam, сайты разработчиков.</li><li><b>VirusTotal как привычка:</b> подозрительный файл или ссылку можно проверить на VirusTotal.com. Но «чисто» не значит «точно безопасно», а личные документы туда загружать нельзя.</li><li><b>Резервные копии</b> в двух местах (флешка и облако) — лучшая защита от вымогателей. Флешку после копирования отключай.</li></ol>',0,1]
+],
+trainer:{type:'file',title:'Найди опасный файл',intro:'Чек-лист «5 красных флагов» в деле: опасно или всё в порядке?',
+items:[
+['Фото_с_выпускного.jpg.exe','Пришло в личку от незнакомого аккаунта',1,'Двойное расширение: последнее — .exe, значит это программа, а не фото.'],
+['VideoEditor_PRO_crack.zip','Рядом подпись: «Пароль к архиву: 1234». Скачано из Telegram-канала',1,'Архив с паролем антивирус не может проверить, а «взломанная» программа из незнакомого канала — частый способ заразиться.'],
+['Обновление игры','Steam сам предложил скачать обновление',0,'Официальный магазин и автоматическое обновление — безопасный источник.'],
+['setup_cheats.exe','Установщик пишет: «Отключи антивирус, он ошибочно блокирует установку»',1,'Главный красный флаг: просьба отключить защиту.'],
+['Реферат_по_истории.pdf','Скачан с официального сайта школы, расширение .pdf',0,'Знакомый официальный источник и обычное расширение документа.'],
+['Ноутбук шумит и греется','Открыт только блокнот, а вентилятор работает на полную',1,'Возможно, скрытый майнер. Причиной может быть и пыль или обновления — проверь устройство антивирусом.'],
+['Калькулятор','Приложение из Google Play просит только доступ к экрану',0,'Официальный магазин и минимум разрешений.'],
+['minecraft_super_mod.jar','Мод из незнакомого Telegram-канала «Читы бесплатно»',1,'Моды и читы из сомнительных каналов — один из самых частых способов заразить устройство.']]},
+quiz:[
+['Установщик пишет: «Отключите антивирус для успешной установки». Как поступить?',['Отключить на 10 минут и потом включить','Не запускать файл и сразу удалить его','Отключить интернет на время установки'],1,'Просьба отключить защиту — главный красный флаг. Скорее всего, антивирус блокирует файл как раз потому, что в нём вредоносный код.'],
+['Чем опасны программы-стиллеры?',['Ломают монитор и видеокарту','Крадут сохранённые пароли и данные входа','Удаляют все документы на компьютере'],1,'Стиллеры воруют то, что нужно для входа в твои аккаунты: пароли, куки и данные карт.'],
+['Компьютер тормозит и шумит, хотя игры и тяжёлые программы не запущены. Что это может значить?',['Скрыто работает майнер криптовалюты','Память забилась текстовыми файлами','Диск перешёл в режим энергосбережения'],0,'Это одна из возможных причин — стоит проверить устройство антивирусом.'],
+['Зачем мошенники кладут вредоносные файлы в архив с паролем?',['Чтобы файл меньше весил при скачивании','Чтобы антивирус не смог проверить файл','Чтобы защитить авторские права на файл'],1,'Архив с паролем антивирус не может открыть и проверить.']
+],
+src:[['MITRE ATT&CK Framework','https://attack.mitre.org/'],['Kaspersky IT Encyclopedia — классификация вредоносного ПО','https://encyclopedia.kaspersky.com/'],['CISA — защита от вредоносного ПО','https://www.cisa.gov/'],['VirusTotal — как работает анализ файлов','https://www.virustotal.com/']]}
+];
+
+/* ===== XP и звания ===== */
+const XP={brief:20,item:10,zone:5,tdone:30,q:10,perfect:30};
+const itemXP=m=>m.trainer.type==='zones'?XP.zone:XP.item;
+const mMax=m=>XP.brief+m.trainer.items.length*itemXP(m)+XP.tdone+m.quiz.length*XP.q+XP.perfect+(m.id===1?20:0);
+const MAX=M.reduce((s,m)=>s+mMax(m),0);
+const RANKS=[['Новичок',0],['Стажёр',.12],['Агент',.3],['Страж',.52],['Кибер-эксперт',.78]].map(([n,f])=>[n,Math.round(MAX*f/10)*10]);
+const BADGES=[
+['first','Первый шаг','Прочитай первый брифинг',s=>Object.keys(s.got).some(k=>k.endsWith(':brief'))],
+['m1','Хранитель ключей','Пройди миссию «Пароли»',s=>mDone(s,1)],
+['m2','Антифишер','Пройди миссию «Фишинг»',s=>mDone(s,2)],
+['m3','Свои границы','Пройди миссию «Соцсети»',s=>mDone(s,3)],
+['m4','Невидимка','Пройди миссию «Цифровой след»',s=>mDone(s,4)],
+['m5','Охотник на вирусы','Пройди миссию «Malware»',s=>mDone(s,5)],
+['strong','Мастер паролей','Придумай сильный пароль в проверке',s=>!!s.got['m1:strong']],
+['perfect','Без единой ошибки','Пройди любой квиз на 100%',s=>Object.keys(s.got).some(k=>k.endsWith(':perfect'))],
+['combo','Комбо ×5','Ответь верно 5 раз подряд',s=>s.bestCombo>=5],
+['all','Кибер-эксперт','Пройди все пять миссий',s=>M.every(m=>mDone(s,m.id))]
+];
+
+/* ===== Состояние ===== */
+const KEY='cybersafe-v1';
+const fresh=()=>({name:'',xp:0,got:{},log:[],qbest:{},tdone:{},ans:{c:0,t:0},combo:0,bestCombo:0,badges:[],err:{},last:0});
+let S=fresh();
+const load=d=>{try{const raw=d&&d.xp!=null?d:JSON.parse(localStorage.getItem(KEY)||'null');if(raw)S=Object.assign(fresh(),raw)}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const passN=m=>Math.ceil(m.quiz.length*.6);
+const mDone=(s,id)=>{const m=M[id-1];return !!s.got['m'+id+':brief']&&!!s.tdone[id]&&(s.qbest[id]||0)>=passN(m)};
+const unlocked=id=>id===1||(S.qbest[id-1]||0)>=passN(M[id-2]);
+const rankOf=xp=>{let i=0;RANKS.forEach((r,j)=>{if(xp>=r[1])i=j});return i};
+const mProg=m=>{const id=m.id;let p=0;if(S.got['m'+id+':brief'])p+=1;if(S.tdone[id])p+=1;p+=Math.min(1,(S.qbest[id]||0)/m.quiz.length);return p/3};
+const totalProg=()=>M.reduce((s,m)=>s+mProg(m),0)/M.length;
+const mStatus=m=>mDone(S,m.id)?['Пройдена','p-done']:!unlocked(m.id)?['Закрыта','p-lock']:mProg(m)>0?['В процессе','p-go']:['Новая','p-new'];
+
+const toast=h=>{const t=document.getElementById('toast');const d=document.createElement('div');d.innerHTML=h;t.appendChild(d);while(t.children.length>3)t.firstElementChild.remove();setTimeout(()=>d.remove(),2600)};
+const modal=h=>{document.getElementById('modal').innerHTML=h?`<div class="modal" data-act="closemodal"><div class="card">${h}</div></div>`:''};
+
+function award(key,xp,label){
+  if(S.got[key])return false;
+  const before=rankOf(S.xp);
+  S.got[key]=1;S.xp+=xp;S.log.push({d:today(),xp,l:label,ts:Date.now()});
+  toast(`<em>+${xp} XP</em> · ${esc(label)}`);
+  const after=rankOf(S.xp);
+  if(after>before)setTimeout(()=>modal(`<div class="ico" style="margin:0 auto 12px;width:64px;height:64px">${ic('zap')}</div><h2>Новое звание!</h2><p class="muted" style="margin:10px 0 16px">Теперь ты <b style="color:var(--acc3)">${RANKS[after][0]}</b>. Так держать, агент.</p><button class="btn" data-act="closemodal">Продолжить</button>`),400);
+  checkBadges();save();return true;
+}
+function answer(ok){S.ans.t++;if(ok){S.ans.c++;S.combo++;S.bestCombo=Math.max(S.bestCombo,S.combo)}else S.combo=0;checkBadges();save()}
+function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b[0])&&b[3](S)){S.badges.push(b[0]);setTimeout(()=>toast(`Бейдж открыт: <em>${b[1]}</em>`),300)}})}
+
+/* ===== Пароль ===== */
+const COMMON=['123456','12345678','123456789','1234567890','12345','1234','111111','000000','123123','654321','qwerty','qwerty123','qwertyuiop','1q2w3e','1q2w3e4r','password','password1','iloveyou','admin','abc123','йцукен','asdfgh','zxcvbn','11111111','777777','666666'];
+const WORDS=['password','parol','пароль','qwerty','admin','love','iloveyou','dragon','football','monkey','school','shkola','школа','privet','привет','letmein','sunshine','princess','master','hello','welcome','minecraft','roblox','game','cat','dog','kotik','котик'];
+const NAMES=['anna','ivan','maria','masha','alex','sasha','dima','nikita','olga','elena','sergey','andrey','artem','daria','dasha','aigerim','rustam','timur','aruzhan','ali','alina','sofia','polina','ivanov','анна','иван','мария','маша','саша','дима','айгерим','рустам','тимур','алина'];
+const leet=s=>s.toLowerCase().replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/4|@/g,'a').replace(/5|\$/g,'s').replace(/7/g,'t');
+function grade(p,nick){
+  const types=[/\p{Ll}/u,/\p{Lu}/u,/\d/,/[^\p{L}\d]/u].filter(r=>r.test(p)).length;
+  const len=[...p].length,low=p.toLowerCase();
+  const core=leet(p).replace(/[^\p{L}]/gu,'');
+  const common=COMMON.includes(low);
+  const dict=core.length>0&&(WORDS.includes(core)||NAMES.includes(core));
+  const n=(nick||'').trim().toLowerCase();
+  const personal=(n.length>=3&&low.includes(n))||/(19[5-9]\d|20[0-2]\d)/.test(p)&&NAMES.some(x=>core.startsWith(x));
+  const checks=[[len>=12,`Длина ${len} ${len%10===1&&len%100!==11?'символ':len%10>=2&&len%10<=4&&(len%100<10||len%100>=20)?'символа':'символов'} (нужно 12+)`],[types>=3,`Типов символов: ${types} из 4 (нужно 3+)`],[!common,'Нет в списках самых частых паролей'],[!dict,'Не сводится к словарному слову или имени'],[!personal,'Без личных данных (имя, год рождения)']];
+  let lv=len<8||types<2||common||dict||personal?0:len>=12&&types>=3?2:1;
+  return{lv,checks};
+}
+const LV=[['Слабый','var(--bad)'],['Средний','var(--warn)'],['Сильный','var(--ok)']];
+
+/* ===== Роутинг и интерфейс ===== */
+const UI={tab:'brief',t:{},q:{},pw:'',nick:'',pop:null};
+const NAV=[['hq','Главная','home'],['missions','Миссии','target'],['progress','Достижения','award'],['profile','Профиль','user'],['about','О нас и проекте','help']];
+const route=()=>{const h=location.hash.slice(1);if(h==='badges')return 'progress';return/^m[1-5]$/.test(h)||['hq','missions','progress','profile','about'].includes(h)?h:'hq'};
+function chrome(){
+  const r=route(),act=r[0]==='m'&&r!=='missions'?'missions':r;
+  const nav=NAV.map(([k,t,i])=>`<a class="nav ${act===k?'on':''}" href="#${k}">${ic(i)}<span>${t}</span></a>`).join('');
+  document.getElementById('side').innerHTML=`<div class="logo">${ic('shield')}CyberSafe School</div>${nav}<div class="help"><b>Нужна помощь?</b>Если тебя что-то напугало в сети, расскажи родителям или учителю. Это нормально.</div>`;
+  document.getElementById('bnav').innerHTML=nav.replace('<span>О нас и проекте</span>','<span>О нас</span>');
+  const ri=rankOf(S.xp);
+  document.getElementById('chipRank').innerHTML=`${ic('zap')}<span>${S.xp} XP · ${RANKS[ri][0]}</span>`;
+  const lm=document.documentElement.dataset.mode==='light';const mb=document.getElementById('modeBtn');mb.innerHTML=ic(lm?'moon':'sun');mb.title=lm?'Тёмная тема':'Светлая тема';
+  const nm=S.name.trim()||'Агент';document.getElementById('ava').textContent=nm[0].toUpperCase();
+}
+function render(){
+  chrome();const r=route(),v=document.getElementById('view');
+  if(r[0]==='m'&&r!=='missions'&&unlocked(+r[1])&&S.last!==+r[1]){S.last=+r[1];save()}
+  v.innerHTML=r==='hq'?hq():r==='missions'?missions():r==='progress'?progressPage():r==='profile'?profile():r==='about'?about():mission(+r[1]);
+  if(r==='hq')drawHQ();
+}
+const sec=(h,body,cls='')=>`<section class="card ${cls}">${h?`<div class="hd"><h2>${h}</h2></div>`:''}${body}</section>`;
+
+/* ---- Штаб ---- */
+function nextMission(){return M.find(m=>unlocked(m.id)&&!mDone(S,m.id))||M[4]}
+function hq(){
+  const ri=rankOf(S.xp),nx=RANKS[ri+1],nm=S.name.trim();
+  const toNext=nx?Math.round((S.xp-RANKS[ri][1])/(nx[1]-RANKS[ri][1])*100):100;
+  const acc=S.ans.t?Math.round(S.ans.c/S.ans.t*100):0;const doneN=M.filter(m=>mDone(S,m.id)).length;const nm2=nextMission();
+  const lm=M[(S.last||nm2.id)-1],tp=totalProg();
+  const stats=[['zap','Опыт',`${S.xp} XP`,`из ${MAX} возможных`,1],['shield','Звание',RANKS[ri][0],nx?`до «${nx[0]}»: ${nx[1]-S.xp} XP`:'максимальное звание',0,toNext],['award','Бейджи',`${S.badges.length}/${BADGES.length}`,`миссий пройдено: ${doneN} из 5`],['target','Точность',S.ans.t?acc+'%':'—',S.ans.t?`${S.ans.c} верных из ${S.ans.t}`:'ответь на первый вопрос']];
+  const go=mProg(nm2)>0&&!mDone(S,nm2.id)?'Продолжить урок':S.xp?'Следующий урок':'Начать уроки';
+  return `<section class="card hero"><div><h1>Привет, ${esc(nm||'агент')}!</h1><p class="muted" style="margin:0">${doneN===5?'Все пять миссий пройдены. Кибер-ядро заряжено полностью.':`Пройдено миссий: ${doneN} из 5. Каждая миссия заряжает кибер-ядро.`}</p><div class="acts"><a class="btn" href="#m${nm2.id}">${go} ${ic('arrow')}</a><a class="btn ghost" href="#missions">Все миссии</a></div></div><div><div class="core"><div class="cube" style="--p:${tp.toFixed(2)}"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div><div class="core-floor"></div></div><p class="note" style="text-align:center;margin:0">Кибер-ядро: ${Math.round(tp*100)}%</p></div></section>
+  <div class="row2" style="margin-top:16px">
+    <section class="card"><div class="hd"><h2>Последний урок</h2><span class="pill ${mStatus(lm)[1]}">${mStatus(lm)[0]}</span></div><a class="last" href="#m${lm.id}"><span class="ico">${ic(lm.icon)}</span><span style="flex:1"><b style="display:block">Урок ${lm.id}. ${lm.title}</b><span class="muted small">${lm.goal}</span><span class="bar" style="display:block;margin-top:10px"><i style="width:${Math.round(mProg(lm)*100)}%"></i></span></span></a></section>
+    <section class="card"><div class="hd"><h2>Прогресс</h2><a href="#progress">Подробнее</a></div><div class="ring" style="grid-template-columns:auto minmax(0,1fr)"><svg viewBox="0 0 150 150" id="ring" style="width:120px;height:120px"></svg><ul class="ranks"><li><span>Брифинги</span><span>${M.filter(m=>S.got['m'+m.id+':brief']).length}/5</span></li><li><span>Тренажёры</span><span>${M.filter(m=>S.tdone[m.id]).length}/5</span></li><li><span>Квизы сданы</span><span>${M.filter(m=>(S.qbest[m.id]||0)>=passN(m)).length}/5</span></li></ul></div></section>
+  </div>
+  <div class="grid4" style="margin-top:16px">${stats.map(s=>`<div class="card stat"><div class="ico">${ic(s[0])}</div><div class="lbl">${s[1]}</div><div class="val">${esc(s[2])}</div><div class="sub">${s[3]}</div>${s[4]?'<svg class="spark" id="spark"></svg>':''}${s[5]!=null?`<div class="bar" style="margin-top:10px"><i style="width:${s[5]}%"></i></div>`:''}</div>`).join('')}</div>
+  <div class="row2" style="margin-top:16px">
+    <section class="card" style="display:flex;flex-direction:column"><div class="hd"><h2>Опыт за неделю</h2><span class="muted small" id="wk"></span></div><div class="fig" style="flex:1"><svg id="chart"></svg></div></section>
+    <section class="card"><div class="hd"><h2>Популярные миссии</h2><a href="#missions">Все миссии</a></div><div class="list">${M.map(m=>{const s=mStatus(m);return `<a class="li" href="#m${m.id}" style="color:inherit;text-decoration:none"><span class="ico">${ic(m.icon)}</span><span class="t">${m.title}<small>Урок ${m.id} · ${m.lvl}</small></span><span class="pill ${s[1]}">${s[0]}</span></a>`}).join('')}</div></section>
+  </div>
+  <div class="row3" style="margin-top:16px">
+    <section class="card"><div class="hd"><h2>Карта миссий</h2><span class="muted small">Нажми на узел</span></div><div class="map" id="map"></div></section>
+    <section class="card"><div class="hd"><h2>Быстрые действия</h2></div><div class="qa" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <button data-go="m1" data-tab="trainer">${ic('key')}Проверить пароль</button><button data-go="m2" data-tab="trainer">${ic('mail')}Фишинг-тренажёр</button><button data-go="m${nm2.id}" data-tab="quiz">${ic('help')}Пройти квиз</button><button data-go="progress">${ic('award')}Мои бейджи</button></div><p class="note" style="margin:14px 0 0">Прогресс сохраняется в этом браузере.</p></section>
+  </div>`;
+}
+let roC=null,roM=null;
+function drawHQ(){
+  const days=[];const now=new Date();for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push({k,l:i===0?'Сегодня':['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()],v:S.log.filter(e=>e.d===k).reduce((s,e)=>s+e.xp,0)})}
+  document.getElementById('wk').textContent=`${days.reduce((s,d)=>s+d.v,0)} XP за 7 дней`;
+  const svg=document.getElementById('chart');
+  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=36,R=16,T=34,B=28;const mx=Math.max(50,...days.map(d=>d.v));const top=Math.ceil(mx/50)*50;
+    const x=i=>L+i*(W-L-R)/6,y=v=>T+(H-T-B)*(1-v/top);
+    const pts=days.map((d,i)=>[x(i),y(d.v)]);
+    let path=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<7;i++){const[a,b]=pts[i-1],[c,d]=pts[i],m=(a+c)/2;path+=` C${m},${b} ${m},${d} ${c},${d}`}
+    const grid=[0,.5,1].map(f=>`<line x1="${L}" x2="${W-R}" y1="${y(top*f)}" y2="${y(top*f)}" stroke="rgba(255,255,255,.07)"/><text x="${L-8}" y="${y(top*f)+4}" text-anchor="end" fill="#77728a" font-size="12">${top*f}</text>`).join('');
+    const lab=days.map((d,i)=>(W<420&&i%2&&i!==6)?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle" fill="${i===6?'#c4b5fd':'#77728a'}" font-size="12" font-weight="${i===6?700:500}">${d.l}</text>`).join('');
+    const last=pts[6],tv=days[6].v;
+    svg.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".75"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${path} L${x(6)},${y(0)} L${x(0)},${y(0)}Z" fill="url(#ga)"/><path d="${path}" fill="none" stroke="#b49cff" stroke-width="3"/>${lab}<line x1="${last[0]}" x2="${last[0]}" y1="${last[1]}" y2="${y(0)}" stroke="rgba(196,181,253,.4)" stroke-dasharray="3 4"/><circle cx="${last[0]}" cy="${last[1]}" r="6" fill="#fff" stroke="#8b5cf6" stroke-width="3"/><g transform="translate(${Math.min(last[0],W-R-30)-30},${Math.max(last[1]-30,2)-14})"><rect width="60" height="26" rx="8" fill="rgba(139,92,246,.35)" stroke="rgba(196,181,253,.6)"/><text x="30" y="18" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">${tv} XP</text></g>${S.xp===0?`<text x="${(L+W-R)/2}" y="${T+30}" text-anchor="middle" fill="#a7a2bb" font-size="14">Пройди первый брифинг, и здесь появится твой опыт</text>`:''}`};
+  roC&&roC.disconnect();roC=new ResizeObserver(draw);roC.observe(svg);
+  const sp=document.getElementById('spark');if(sp){let c=0;const pts=[0,...S.log.slice(-20).map(e=>c+=e.xp)];const base=S.xp-c;const mx=Math.max(1,S.xp);const W=120,H=44;sp.setAttribute('viewBox',`0 0 ${W} ${H}`);sp.setAttribute('preserveAspectRatio','none');const p=pts.map((v,i)=>`${(i/(Math.max(1,pts.length-1)))*W},${H-4-((base+v)/mx)*(H-8)}`).join(' ');sp.innerHTML=`<polyline points="${p}" fill="none" stroke="#b49cff" stroke-width="2" vector-effect="non-scaling-stroke"/>`}
+  const tp=totalProg(),C=2*Math.PI*60;
+  document.getElementById('ring').innerHTML=`<defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#7c4de6"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs><circle cx="75" cy="75" r="60" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/><circle cx="75" cy="75" r="60" fill="none" stroke="url(#gr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*tp} ${C}" transform="rotate(-90 75 75)" style="filter:drop-shadow(0 0 6px rgba(167,139,250,.8))"/><text x="75" y="78" text-anchor="middle" fill="#fff" font-family="Unbounded" font-size="26" font-weight="600">${Math.round(tp*100)}%</text><text x="75" y="100" text-anchor="middle" fill="#a7a2bb" font-size="13">пройдено</text>`;
+  const map=document.getElementById('map');
+  const dm=()=>{const W=map.clientWidth,H=map.clientHeight;if(!W)return;const P=[[.1,.8],[.3,.52],[.5,.78],[.7,.48],[.9,.74]].map(([a,b])=>[a*W,b*H]);
+    let d=`M${P[0][0]},${P[0][1]}`;for(let i=1;i<5;i++){const[a,b]=P[i-1],[c,e]=P[i];d+=` C${(a+c)/2},${b} ${(a+c)/2},${e} ${c},${e}`}
+    const nodes=M.map((m,i)=>{const st=mDone(S,m.id)?'done':unlocked(m.id)?'open':'lock';const[cx,cy]=P[i];const col=st==='done'?'#34d399':st==='open'?'#a78bfa':'#4b4660';return `<g class="node" data-node="${m.id}" tabindex="0" role="button" aria-label="Миссия ${m.id}: ${m.title}"><circle cx="${cx}" cy="${cy}" r="26" fill="${col}" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="16" fill="#1a1727" stroke="${col}" stroke-width="3" ${st!=='lock'?`style="filter:drop-shadow(0 0 8px ${col})"`:''}/><text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">${m.id}</text></g>`}).join('');
+    const ni=(UI.pop||nextMission().id)-1;const[px,py]=P[ni];const m=M[ni];const s=mStatus(m);
+    map.innerHTML=`<svg><path d="${d}" fill="none" stroke="rgba(167,139,250,.5)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${nodes}</svg><svg style="pointer-events:none"><line x1="${px}" y1="${py-18}" x2="${px}" y2="92" stroke="rgba(196,181,253,.45)" stroke-dasharray="3 4"/></svg><div class="pop" style="left:${Math.max(8,Math.min(px-100,W-208))}px;top:12px"><b>Миссия ${m.id}: ${m.title}</b><span class="muted">${m.lvl} · ${s[0]}</span><br>${unlocked(m.id)?`<a class="link" href="#m${m.id}">Открыть миссию →</a>`:`<span class="note">Пройди квиз миссии ${m.id-1}, чтобы открыть</span>`}</div>`};
+  roM&&roM.disconnect();roM=new ResizeObserver(dm);roM.observe(map);
+}
+
+/* ---- Список миссий ---- */
+function missions(){
+  return `<div><h1>Миссии</h1><p class="muted" style="margin:6px 0 20px">Пять миссий от простого к сложному. Следующая открывается, когда сдашь квиз предыдущей (60% верных ответов).</p></div><div class="mgrid">${M.map(m=>{const s=mStatus(m),u=unlocked(m.id);return `<a class="card mcard ${u?'':'locked'}" href="${u?'#m'+m.id:'#missions'}" style="text-decoration:none"><div class="meta"><span class="ico" style="margin:0">${ic(u?m.icon:'lock')}</span><span class="pill ${s[1]}">${s[0]}</span></div><h2>Урок ${m.id}. ${m.title}</h2><p class="muted small" style="margin:0">${m.goal}</p><div class="meta small muted"><span>${m.lvl}</span><span>до ${mMax(m)} XP</span></div><div class="bar"><i style="width:${Math.round(mProg(m)*100)}%"></i></div></a>`}).join('')}</div>`;
+}
+
+/* ---- Миссия ---- */
+function mission(id){
+  const m=M[id-1];
+  if(!unlocked(id))return sec('',`<h1>Урок ${id} закрыт</h1><p class="muted" style="margin:10px 0 16px">Сначала сдай квиз миссии ${id-1} «${M[id-2].title}» хотя бы на ${passN(M[id-2])} из ${M[id-2].quiz.length}.</p><a class="btn" href="#m${id-1}">К миссии ${id-1}</a>`);
+  const tabs=[['brief','Брифинг',!!S.got['m'+id+':brief']],['trainer','Тренажёр',!!S.tdone[id]],['quiz','Квиз',(S.qbest[id]||0)>=passN(m)],['src','Источники',null]];
+  const body=UI.tab==='brief'?brief(m):UI.tab==='trainer'?trainer(m):UI.tab==='quiz'?quiz(m):sources(m);
+  const pr=Math.round(mProg(m)*100);
+  return `<div class="lhead"><a class="back" href="#hq">${ic('arrow')}Вернуться на главную</a><span class="lpill">Урок ${id} · ${m.lvl}</span></div>
+  <div class="card lprog"><div class="row"><span>Прогресс урока</span><span>${pr}% · до ${mMax(m)} XP</span></div><div class="bar"><i style="width:${pr}%"></i></div></div>
+  <h1 class="ltitle">${m.title}</h1><p class="lgoal">${m.goal}</p>
+  <div class="tabs center" style="margin:18px 0" role="tablist">${tabs.map(t=>`<button class="tab ${UI.tab===t[0]?'on':''}" data-tab="${t[0]}" role="tab">${t[2]===null?ic('book'):`<span class="dot ${t[2]?'ok':''}">${t[2]?ic('check'):''}</span>`}${t[1]}</button>`).join('')}</div>${body}`;
+}
+function brief(m){
+  const read=!!S.got['m'+m.id+':brief'];
+  return `<div class="theory">${m.theory.map(t=>`<section class="card ${t[2]?'wide':''} ${t[3]?'callout':''}"><h3>${t[0]}</h3>${t[1]}</section>`).join('')}</div>
+  <div class="card" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span class="muted">${read?'Брифинг изучен. Переходи к тренажёру.':'Дочитал? Отметь брифинг и получи опыт.'}</span>${read?`<button class="btn" data-tab="trainer">${ic('arrow')}К тренажёру</button>`:`<button class="btn" data-act="read">${ic('check')}Я прочитал · +${XP.brief} XP</button>`}</div>`;
+}
+const combo=()=>S.combo>=2?`<span class="combo">${ic('flame')}Комбо ×${S.combo}</span>`:'';
+function rnd(m){return UI.t[m.id]||(UI.t[m.id]={i:0,res:[]})}
+function stepBar(n,res,i){return `<div class="steps">${Array.from({length:n},(_,k)=>`<i class="${res[k]===true?'ok':res[k]===false?'no':k===i?'cur':''}"></i>`).join('')}</div>`}
+function trainer(m){
+  const T=m.trainer,R=rnd(m),n=T.items.length;
+  let main;
+  if(R.i>=n){const c=R.res.filter(Boolean).length;main=`<div class="done"><div class="big">${c}/${n}</div><h2 style="margin:8px 0">Тренажёр пройден</h2><p class="muted">${c===n?'Идеально, ни одной ошибки.':'Посмотри брифинг ещё раз и попробуй снова, чтобы добрать опыт.'}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" data-act="tagain">Пройти ещё раз</button><button class="btn" data-tab="quiz">${ic('arrow')}К квизу</button></div></div>`}
+  else main=T.type==='pass'?tPass(m,R):T.type==='phish'?tPhish(m,R):T.type==='hook'?tHook(m,R):T.type==='zones'?tZones(m,R):tFile(m,R);
+  const head=`<div class="hd"><div><h2>${T.title}</h2><p class="muted small" style="margin:4px 0 0">${T.intro}</p></div>${combo()}</div>${stepBar(n,R.res,R.i)}`;
+  if(T.type==='pass')return `<div class="play"><section class="card">${head}${main}</section>${checker()}</div>`;
+  if(T.type==='zones')return `<section class="card">${head}${main}</section>`;
+  return `<div class="play"><section class="card">${head}${main}</section><section class="card"><h3 style="color:var(--acc3);margin-bottom:10px">Подсказка из брифинга</h3>${m.theory[m.id===2?2:m.id===5?2:1][1]}</section></div>`;
+}
+const fb=(R,T,okText,expl)=>R.pick==null?'':`<div class="fb ${R.ok?'ok':'no'}" style="margin-top:14px"><b>${R.ok?'Верно! '+okText:'Не совсем.'}</b>${expl}</div><button class="btn" style="margin-top:12px" data-act="tnext">${R.i+1<T.items.length?'Дальше':'Завершить'} ${ic('arrow')}</button>`;
+function tPass(m,R){const it=m.trainer.items[R.i];const L=['weak','mid','strong'];
+  return `<div class="item">${esc(it[0])}</div><p class="qnum">Какой это пароль?</p><div class="choices" style="flex-direction:row;flex-wrap:wrap">${L.map((k,j)=>`<button class="choice ${R.pick!=null?(k===it[1]?'right':R.pick===j?'wrong':''):''}" style="flex:1 1 120px;text-align:center" data-pick="${j}" ${R.pick!=null?'disabled':''}>${LV[j][0]}</button>`).join('')}</div>${fb(R,m.trainer,'',' '+it[2])}`}
+function tPhish(m,R){const it=m.trainer.items[R.i];
+  return `<div class="phone"><div class="scr"><div class="sb"><span>9:41</span><span>${it[1]}</span></div><div class="from"><i>${esc(it[0][0])}</i><div>${it[0]}<small>${it[1]}</small></div></div><div class="bubble">${it[2]}</div></div></div><div class="two" style="margin-top:16px">${['Безопасно','Обман'].map((t,j)=>`<button class="choice ${R.pick!=null?(j===it[3]?'right':R.pick===j?'wrong':''):''}" style="text-align:center" data-pick="${j}" ${R.pick!=null?'disabled':''}>${t}</button>`).join('')}</div>${fb(R,m.trainer,it[3]?'Это фишинг.':'Это безопасно.',' '+it[4])}`}
+function tHook(m,R){const it=m.trainer.items[R.i];
+  return `<div class="phone"><div class="scr" style="min-height:0"><div class="from"><i>${esc(it[0][0])}</i><div>${it[0]}<small>${it[1]}</small></div></div><div class="bubble">${it[2]}</div></div></div><p class="qnum" style="margin-top:16px">Что сделаешь?</p><div class="choices">${((R.ord||(R.ord={}))[R.i]||(R.ord[R.i]=shuf(it[3].map((_,j)=>j)))).map(j=>`<button class="choice ${R.pick!=null?(j===it[4]?'right':R.pick===j?'wrong':''):''}" data-pick="${j}" ${R.pick!=null?'disabled':''}>${it[3][j]}</button>`).join('')}</div>${fb(R,m.trainer,'',' '+it[5])}`}
+function tFile(m,R){const it=m.trainer.items[R.i];
+  return `<div class="file">${ic('file')}<div><b>${esc(it[0])}</b><small>${it[1]}</small></div></div><div class="two">${['Всё в порядке','Красный флаг'].map((t,j)=>`<button class="choice ${R.pick!=null?(j===it[2]?'right':R.pick===j?'wrong':''):''}" style="text-align:center" data-pick="${j}" ${R.pick!=null?'disabled':''}>${t}</button>`).join('')}</div>${fb(R,m.trainer,'',' '+it[3])}`}
+function tZones(m,R){const T=m.trainer,it=T.items[R.i];
+  const placed=T.zones.map((z,zi)=>`<div class="zone"><h3>${z} уровень</h3>${T.items.slice(0,R.res.length).map((x,k)=>x[1]===zi?`<span class="tag ${R.res[k]?'ok':'no'}">${x[0]}</span>`:'').join('')}</div>`).join('');
+  return `<div class="play" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><div><div class="item">${esc(it[0])}</div><p class="qnum">В какую зону?</p><div class="choices">${T.zones.map((z,j)=>`<button class="choice ${R.pick!=null?(j===it[1]?'right':R.pick===j?'wrong':''):''}" data-pick="${j}" ${R.pick!=null?'disabled':''}>${z}</button>`).join('')}</div>${R.pick!=null?`<div class="fb ${R.ok?'ok':'no'}" style="margin-top:14px"><b>${R.ok?'Верно!':'Не совсем.'}</b> «${it[0]}» — ${T.zones[it[1]].toLowerCase()} уровень.</div><button class="btn" style="margin-top:12px" data-act="tnext">${R.i+1<T.items.length?'Дальше':'Завершить'} ${ic('arrow')}</button>`:''}</div><div class="zones">${placed}</div></div><p class="note" style="margin-top:12px">Красным отмечено то, что ты положил не туда. Пункт всё равно попадает в правильную зону, чтобы запомнить.</p>`}
+function checker(){
+  const g=UI.pw?grade(UI.pw,UI.nick):null;
+  return `<section class="card"><h2>Проверь свой пароль</h2><p class="muted small" style="margin:6px 0 12px">Пароль проверяется только в твоём браузере и никуда не отправляется. Лучше не вводить настоящий — придумай похожий.</p>
+  <div class="pw"><input id="pw" type="text" autocomplete="off" spellcheck="false" placeholder="Например: Osen!Kamень42Свет" value="${esc(UI.pw)}"></div>
+  <label class="field" for="nick">Твоё имя или ник (необязательно, чтобы поймать личные данные)<input id="nick" type="text" autocomplete="off" value="${esc(UI.nick)}"></label>
+  <div id="pwout">${pwOut(g)}</div></section>`;
+}
+function pwOut(g){
+  if(!g)return `<div class="meter"><i></i><i></i><i></i></div><p class="muted small">Начни вводить пароль. ${S.got['m1:strong']?'':'Бонус +20 XP за первый сильный пароль.'}</p>`;
+  return `<div class="meter">${[0,1,2].map(i=>`<i style="${i<=g.lv?`background:${LV[g.lv][1]};box-shadow:0 0 10px ${LV[g.lv][1]}`:''}"></i>`).join('')}</div><div class="verdict" style="color:${LV[g.lv][1]}">${LV[g.lv][0]}</div><ul class="checks">${g.checks.map(c=>`<li style="color:${c[0]?'var(--ink)':'var(--mute)'}"><span style="color:${c[0]?'var(--ok)':'var(--bad)'}">${ic(c[0]?'check':'x')}</span>${c[1]}</li>`).join('')}</ul>${g.lv===1&&[...UI.pw].length>=12?'<p class="note" style="margin-top:8px">Длинный пароль с двумя типами символов — всё ещё «средний». Одна длина не заменяет разнообразие.</p>':''}`;
+}
+function quiz(m){
+  const Q=UI.q[m.id]||(UI.q[m.id]={i:0,res:[],pick:null}),n=m.quiz.length;
+  if(Q.i>=n){const c=Q.res.filter(Boolean).length,pass=c>=passN(m),nxt=M[m.id];
+    return sec('',`<div class="done"><div class="big">${c}/${n}</div><h2 style="margin:8px 0">${c===n?'Без единой ошибки!':pass?'Квиз сдан':'Почти получилось'}</h2><p class="muted">${pass?(nxt?`Миссия ${nxt.id} «${nxt.title}» открыта.`:'Ты прошёл все миссии.'):`Нужно хотя бы ${passN(m)} верных ответа. Перечитай брифинг и попробуй ещё.`}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" data-act="qagain">Пройти ещё раз</button>${pass&&nxt?`<a class="btn" href="#m${nxt.id}">${ic('arrow')}К миссии ${nxt.id}</a>`:pass?`<a class="btn" href="#progress">${ic('award')}Мои бейджи</a>`:`<button class="btn" data-tab="brief">${ic('book')}К брифингу</button>`}</div></div>`)}
+  const q=m.quiz[Q.i];
+  return `<section class="card" style="max-width:900px;margin:0 auto"><div class="hd"><span class="qnum" style="margin:0">Вопрос ${Q.i+1} из ${n}</span>${combo()}</div>${stepBar(n,Q.res,Q.i)}<div class="qtext">${q[0]}</div><div class="choices g2">${((Q.ord||(Q.ord={}))[Q.i]||(Q.ord[Q.i]=shuf(q[1].map((_,j)=>j)))).map((j,k)=>`<button class="choice ${Q.pick!=null?(j===q[2]?'right':Q.pick===j?'wrong':''):''}" data-qpick="${j}" ${Q.pick!=null?'disabled':''}>${'абвг'[k]}) ${q[1][j]}</button>`).join('')}</div>${Q.pick!=null?`<div class="fb ${Q.pick===q[2]?'ok':'no'}" style="margin-top:14px"><b>${Q.pick===q[2]?'Верно!':'Неверно.'}</b>${q[3]}</div><button class="btn" style="margin-top:12px" data-act="qnext">${Q.i+1<n?'Следующий вопрос':'Результат'} ${ic('arrow')}</button>`:''}</section>`;
+}
+function sources(m){return sec('Откуда эта информация',`<ul class="src">${m.src.map(s=>`<li><b>${s[0]}</b><br><a href="${s[1]}" target="_blank" rel="noopener">${s[1]}</a></li>`).join('')}</ul>`)}
+
+/* ---- Бейджи и профиль ---- */
+function medal(on,i){const h=[262,150,200,320,40,10,280,170,45,265][i];return `<svg class="medal" viewBox="0 0 84 84"><defs><linearGradient id="md${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 85% 75%)"/><stop offset="1" stop-color="hsl(${h} 70% 45%)"/></linearGradient></defs><path d="M42 4l32 12v24c0 20-14 34-32 40C24 74 10 60 10 40V16z" fill="url(#md${i})" opacity="${on?1:.5}" ${on?`style="filter:drop-shadow(0 0 10px hsl(${h} 85% 65%))"`:''}/><path d="M42 12l24 9v19c0 15-10 26-24 31-14-5-24-16-24-31V21z" fill="rgba(0,0,0,.18)"/><text x="42" y="50" text-anchor="middle" fill="#fff" font-family="Unbounded" font-size="20" font-weight="700">${on?'★':'?'}</text></svg>`}
+function badges(){return `<h2 style="margin:26px 0 4px">Бейджи</h2><p class="muted" style="margin:6px 0 20px">Открыто ${S.badges.length} из ${BADGES.length}. За каждую пройденную миссию — свой бейдж, ещё четыре за особые достижения.</p><div class="badges">${BADGES.map((b,i)=>{const on=S.badges.includes(b[0]);return `<div class="card badge ${on?'':'off'}">${medal(on,i)}<b>${b[1]}</b><small>${b[2]}</small></div>`}).join('')}</div>`}
+function profile(){const ri=rankOf(S.xp);return `<h1>Профиль</h1><div class="row2" style="margin-top:20px"><section class="card"><h2>Как тебя называть?</h2><label class="field" for="nm">Имя или ник, он появится в приветствии<input id="nm" type="text" maxlength="24" value="${esc(S.name)}" placeholder="Например, Тимур"></label><p class="note" style="margin-top:10px">Не пиши фамилию: здесь хватит и ника. Это тоже правило «Ничего лишнего».</p></section><section class="card"><h2>Твой прогресс</h2><p style="margin:10px 0 4px">Звание: <b style="color:var(--acc3)">${RANKS[ri][0]}</b> · ${S.xp} XP</p><p class="muted small">Верных ответов: ${S.ans.c} из ${S.ans.t}. Лучшее комбо: ${S.bestCombo}.</p><div id="rst"><button class="btn ghost" data-act="ask">Сбросить прогресс</button></div></section></div>`}
+
+function progressPage(){
+  const days=[];const now=new Date();for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push({l:i===0?'Сегодня':['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()],v:S.log.filter(e=>e.d===k).reduce((s,e)=>s+e.xp,0)})}
+  const mx=Math.max(1,...days.map(d=>d.v)),doneN=M.filter(m=>mDone(S,m.id)).length,ri=rankOf(S.xp),errT=M.reduce((a,m)=>a+(S.err[m.id]||0),0);
+  return `<h1>Достижения</h1><p class="muted" style="margin:6px 0 20px">${S.xp} XP · звание «${RANKS[ri][0]}» · лучшее комбо ×${S.bestCombo}</p>
+  <section class="card"><div class="hd"><h2>Активность</h2><span class="muted small">опыт за 7 дней</span></div><div class="bars">${days.map(d=>`<div><span>${d.v||''}</span><i style="height:${Math.round(d.v/mx*85)}%"></i><span>${d.l}</span></div>`).join('')}</div>${S.xp?'':'<p class="note" style="margin:10px 0 0">Здесь появятся столбики, когда ты наберёшь первый опыт.</p>'}</section>
+  <div class="row4" style="margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))">
+    <section class="card"><div class="hd"><h2>Всего пройдено уроков</h2></div><div class="stat" style="min-height:0"><div class="val">${doneN} из 5</div></div><div style="margin-top:12px">${M.map(m=>`<div class="mrow"><span>${m.id}. ${m.title}</span><b>${Math.round(mProg(m)*100)}%</b><div class="bar"><i style="width:${Math.round(mProg(m)*100)}%"></i></div></div>`).join('')}</div></section>
+    <section class="card"><div class="hd"><h2>Ошибки в уроках</h2></div><div class="stat" style="min-height:0"><div class="val">${errT}</div><div class="sub">${errT?'Перечитай брифинг там, где ошибок больше всего':'Пока ни одной ошибки'}</div></div><div style="margin-top:12px">${M.map(m=>`<div class="mrow"><span>${m.id}. ${m.title}</span><b style="color:${S.err[m.id]?'var(--bad)':'var(--mute)'}">${S.err[m.id]||0}</b></div>`).join('')}</div></section>
+    <section class="card"><div class="hd"><h2>Звания</h2></div><ul class="ranks">${RANKS.map((r,i)=>`<li class="${i===ri?'me':''}"><span>${i+1}. ${r[0]}</span><span>${r[1]} XP</span></li>`).join('')}</ul></section>
+  </div>${badges()}`;
+}
+const SURVEY=[
+['Насколько интересна кибербезопасность',51,[['Очень интересна',40],['Иногда интересна',7],['Почти не интересна',3],['Совсем не интересна',1]]],
+['Какой формат обучения нравится больше',51,[['Разбор реальных ситуаций',17],['Интерактивные задания',13],['Короткие материалы и статьи',11],['Обучающие игры',9],['Видеоуроки',1]]],
+['Хочешь принимать решения и видеть последствия?',51,[['Да',41],['Возможно',8],['Нет',2]]],
+['Что мотивировало бы продолжать',51,[['Видеть свой прогресс',27],['Новые уровни',12],['Новые знания',12],['Баллы и достижения',10],['Ежедневные задания',10],['Соревнования',4]]],
+['Какие темы важнее всего',51,[['Безопасность соцсетей',26],['Вирусы и вредоносные программы',19],['Мошенничество и фишинг',15],['Защита личных данных',11],['Надёжные пароли',10],['Безопасная работа с ИИ',8]]],
+['Чего не хватает учебным сайтам',51,[['Интерактивности',25],['Примеров из жизни',15],['Практических заданий',15],['Современного дизайна',12],['Простых объяснений',11],['Игровых механик',5]]],
+['Что интереснее всего попробовать',30,[['Квиз',22],['Квест с уровнями и достижениями',8],['Симулятор мошеннических сообщений',0],['Игра с цифровыми ситуациями',0]]],
+['С какими угрозами уже сталкивались',21,[['Подозрительные ссылки и сообщения',17],['Попытки взлома аккаунтов',11],['Поддельные сайты',11],['Интернет-мошенничество',10],['Не сталкивались',2]]],
+['Нужно ли объяснение ошибок',21,[['Да, подробное',11],['Да, короткое',6],['Только по запросу',4]]],
+['Какую функцию добавить',21,[['Профиль с достижениями',6],['Таблица лидеров',6],['Виртуальный помощник',3],['Подсказки',2],['Свои задания',2],['Другое',2]]]];
+const pct=(n,t)=>(Math.round(n/t*1000)/10).toString().replace('.',',')+'%';
+const TEAM=[['Рустам','Исследование и источники'],['Алтынай','Дизайн'],['Алина','Дизайн'],['Айдын','Фронтенд'],['Нурадиль','Бэкенд (Django)']];
+function about(){return `<div class="about" style="max-width:1100px"><h1>О нас и проекте</h1><p class="muted" style="margin:6px 0 20px">CyberSafe School — учебная платформа по цифровой безопасности для школьников. Пять миссий: пароли, фишинг, соцсети, цифровой след и вредоносное ПО.</p>
+  <section class="card"><div class="hd"><h2>Команда</h2></div><div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">${TEAM.map(t=>`<div style="display:flex;gap:12px;align-items:flex-start"><span class="ava" style="width:44px;height:44px;flex:none;font-size:15px">${t[0][0]}</span><div><b>${t[0]}</b><div class="muted small">${t[1]}</div></div></div>`).join('')}</div></section>
+  <section class="card" style="margin-top:16px"><div class="hd"><h2>Как мы работали</h2></div><ol class="steps2">${[['Опрос','Спросили 51 школьника, что им интересно и чего не хватает в учебных сайтах.',1],['Исследование','5 тем: теория, тренажёр, квиз и источники к каждой (Kaspersky, NIST, Google, ЦИФРАтека и другие).',1],['Механика','Решения с последствиями, квизы с пояснениями, прогресс и достижения, по итогам опроса.',1],['Прототип','Рабочая версия сайта, которую ты сейчас открыл.',1],['Проверка','Второй опрос и тестирование на школьниках идут прямо сейчас.',0]].map((x,i)=>`<li class="${x[2]?'ok':''}"><span>${x[2]?ic('check'):i+1}</span><div><b>${x[0]}</b><div class="muted small">${x[1]}</div></div></li>`).join('')}</ol></section>
+  <section class="card" style="margin-top:16px"><div class="hd"><h2>Что показал опрос</h2><span class="muted small">51 школьник</span></div><p class="note" style="margin:0 0 14px">Где можно было выбрать несколько ответов, сумма больше 100%. Часть вопросов задавали не всем, у них указано число ответивших.</p><div class="theory">${SURVEY.map(q=>{const mx=Math.max(...q[2].map(o=>o[1]));return `<div><h3 style="color:var(--ink);margin-bottom:10px">${q[0]}${q[1]!==51?` <span class="note" style="font-family:Manrope;font-weight:600">· ответили ${q[1]}</span>`:''}</h3>${q[2].map(o=>`<div class="mrow"><span>${o[0]}</span><b style="color:${o[1]===mx?'var(--lav)':'var(--mute)'}">${o[1]} · ${pct(o[1],q[1])}</b><div class="bar"><i style="width:${o[1]/q[1]*100}%;${o[1]===mx?'':'background:rgba(167,139,250,.45);box-shadow:none'}"></i></div></div>`).join('')}</div>`}).join('')}</div>
+  <p class="note" style="margin:12px 0 0">В открытых вопросах просили больше жизненных ситуаций, работу над ошибками, понятные инструкции, чат с ИИ, модуль для всей семьи, сценарий, где мошенник выманивает информацию, соревнования между участниками и практику на виртуальной машине с Linux.</p></section>
+  <section class="card" style="margin-top:16px"><div class="hd"><h2>Что мы сделали по итогам</h2></div><div class="theory">
+   <div><b>Ситуации и последствия</b><p class="muted small">80% хотят принимать решения и видеть последствия, разбор реальных ситуаций — самый популярный формат (33%). Поэтому в тренажёрах сообщения из чатов, «крючки» мошенников и файлы, а после каждого выбора объясняется, что случилось бы.</p></div>
+   <div><b>Квизы с пояснениями</b><p class="muted small">Квиз выбрали 73%, а 81% хотят объяснение ошибок. Поэтому после каждого ответа видно, почему он верный или нет.</p></div>
+   <div><b>Видимый прогресс</b><p class="muted small">Видеть свой прогресс хотят 53% — это главный мотив продолжать. Отсюда опыт, звания, раздел «Достижения» и кибер-ядро, которое разгорается с каждой миссией.</p></div>
+   <div><b>Интерактивность</b><p class="muted small">Учебным сайтам не хватает интерактивности, практики и простых объяснений. Почти всё на сайте нажимается: проверка пароля, симулятор фишинга, раскладка данных по зонам.</p></div>
+  </div><p class="note" style="margin:10px 0 0">Пароли выбирали реже других тем (10 из 51), но это база для остальной защиты, поэтому пароли — первая миссия. Таблицу лидеров просили 6 из 21 ответивших, она появится, когда подключим сервер.</p></section>
+  <div class="theory" style="margin-top:16px">
+  <section class="card wide"><h3>Твои данные</h3><p>Регистрация не нужна. Прогресс хранится только в твоём браузере и никуда не отправляется. Пароли в проверке тоже не покидают твоё устройство.</p></section>
+  
+  <section class="card wide callout"><h3>Родителям и учителям</h3><p>Каждую миссию можно разобрать на одном уроке: прочитать брифинг вместе, пройти тренажёр всем классом и обсудить ошибки. Проверять пароли детей напрямую не нужно, полезнее один раз вместе разобрать правила и включить двухфакторную проверку.</p></section>
+  </div><details class="more"><summary>Подробнее о проекте</summary><ul><li>Версия: прототип, декабрь 2026.</li><li>Источники к каждой миссии указаны на вкладке «Источники».</li><li>Прогресс хранится только в браузере, сервер пока не подключён.</li><li>Сайт создан командой при частичной поддержке ИИ.</li></ul></details></div>`}
+
+/* ===== События ===== */
+const curM=()=>{const r=route();return r[0]==='m'&&r!=='missions'?M[+r[1]-1]:null};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-tab],[data-pick],[data-qpick],[data-go],[data-node]');if(!t)return;
+  const m=curM();
+  if(t.dataset.go){UI.tab=t.dataset.tab||'brief';if(location.hash.slice(1)===t.dataset.go){render();window.scrollTo({top:0});return}UI.keep=true;location.hash=t.dataset.go;return}
+  if(t.dataset.node){UI.pop=+t.dataset.node;drawHQ();return}
+  if(t.dataset.tab){UI.tab=t.dataset.tab;render();window.scrollTo({top:0});return}
+  if(t.dataset.pick!=null&&m){const R=rnd(m),T=m.trainer,it=T.items[R.i],j=+t.dataset.pick;
+    const right=T.type==='pass'?['weak','mid','strong'][j]===it[1]:T.type==='phish'?j===it[3]:T.type==='hook'?j===it[4]:T.type==='zones'?j===it[1]:j===it[2];
+    R.pick=j;R.ok=right;if(!right)S.err[m.id]=(S.err[m.id]||0)+1;answer(right);if(right)award(`m${m.id}:t:${R.i}`,itemXP(m),`${T.title}: верный ответ`);render();return}
+  if(t.dataset.qpick!=null&&m){const Q=UI.q[m.id],j=+t.dataset.qpick,ok=j===m.quiz[Q.i][2];Q.pick=j;if(!ok)S.err[m.id]=(S.err[m.id]||0)+1;answer(ok);if(ok)award(`m${m.id}:q:${Q.i}`,XP.q,`Квиз: верный ответ`);render();return}
+  const a=t.dataset.act;
+  if(a==='mode'){const lm=document.documentElement.dataset.mode!=='light';if(lm)document.documentElement.dataset.mode='light';else delete document.documentElement.dataset.mode;try{localStorage.setItem('cybersafe-mode',lm?'light':'dark')}catch(e){}render();return}
+  if(a==='closemodal'){if(t.classList.contains('modal')&&e.target!==t)return;modal('');return}
+  if(a==='read'&&m){award(`m${m.id}:brief`,XP.brief,`Брифинг «${m.title}»`);UI.tab='trainer';render();window.scrollTo({top:0});return}
+  if(a==='tnext'&&m){const R=rnd(m);R.res.push(R.ok);R.i++;R.pick=null;if(R.i>=m.trainer.items.length){S.tdone[m.id]=1;award(`m${m.id}:tdone`,XP.tdone,`Тренажёр «${m.trainer.title}» пройден`);checkBadges();save()}render();return}
+  if(a==='tagain'&&m){UI.t[m.id]={i:0,res:[]};render();return}
+  if(a==='qnext'&&m){const Q=UI.q[m.id];Q.res.push(Q.pick===m.quiz[Q.i][2]);Q.i++;Q.pick=null;if(Q.i>=m.quiz.length){const c=Q.res.filter(Boolean).length;const was=S.qbest[m.id]||0;S.qbest[m.id]=Math.max(was,c);if(c===m.quiz.length)award(`m${m.id}:perfect`,XP.perfect,'Квиз без ошибок');if(c>=passN(m)&&was<passN(m)&&M[m.id])setTimeout(()=>toast(`Открыта миссия <em>${m.id+1}</em>`),600);checkBadges();save()}render();return}
+  if(a==='qagain'&&m){UI.q[m.id]={i:0,res:[],pick:null};render();return}
+  if(a==='ask'){document.getElementById('rst').innerHTML=`<p class="small" style="margin:6px 0 10px">Весь опыт, бейджи и ответы удалятся. Точно?</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="reset">Да, сбросить</button><button class="btn ghost" data-act="noreset">Отмена</button></div>`;return}
+  if(a==='noreset'){render();return}
+  if(a==='reset'){S=fresh();UI.t={};UI.q={};save();toast('Прогресс сброшен');location.hash='hq';render();return}
+});
+document.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('[data-node]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();n.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('input',e=>{
+  if(e.target.id==='pw'||e.target.id==='nick'){UI[e.target.id]=e.target.value;const g=UI.pw?grade(UI.pw,UI.nick):null;document.getElementById('pwout').innerHTML=pwOut(g);if(g&&g.lv===2){award('m1:strong',20,'Сильный пароль');}}
+  if(e.target.id==='nm'){S.name=e.target.value;save();chrome()}
+  if(e.target.id==='q'){const v=e.target.value.trim().toLowerCase(),res=document.getElementById('res');if(v.length<2){res.innerHTML='';return}
+    const hits=[];M.forEach(m=>{if(m.title.toLowerCase().includes(v))hits.push([m,'Миссия '+m.id]);m.theory.forEach(t=>{const txt=t[1].replace(/<[^>]+>/g,' ');const i=txt.toLowerCase().indexOf(v);if(i>=0&&hits.length<6)hits.push([m,t[0]+': …'+txt.slice(Math.max(0,i-20),i+50).trim()+'…'])})});
+    res.innerHTML=hits.length?hits.slice(0,6).map(([m,s])=>`<button data-go="m${m.id}" data-tab="brief">${m.title}<small>${esc(s)}</small></button>`).join(''):'<button disabled>Ничего не нашлось<small>Попробуй «пароль», «QR-код» или «майнер»</small></button>'}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.search')){const r=document.getElementById('res');if(r)r.innerHTML=''}});
+window.addEventListener('hashchange',()=>{if(!UI.keep)UI.tab='brief';UI.keep=false;UI.pop=null;document.getElementById('q').value='';document.getElementById('res').innerHTML='';render();window.scrollTo({top:0})});
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{try{if(localStorage.getItem('cybersafe-mode')==='light')document.documentElement.dataset.mode='light'}catch(e){}load(d);render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
