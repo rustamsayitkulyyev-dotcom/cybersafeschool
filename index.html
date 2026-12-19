@@ -189,6 +189,11 @@ svg text{font-family:Manrope,sans-serif}
 .mcard:hover:not(.locked){border-color:rgba(167,139,250,.55)}
 .mcard.locked{opacity:.55}
 .mcard .meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cookie{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:70;width:min(640px,calc(100vw - 32px));display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-radius:16px;background:rgba(30,26,46,.97);border:1px solid rgba(167,139,250,.5);box-shadow:0 0 30px rgba(139,92,246,.35);animation:pop .35s ease-out}
+.cookie p{flex:1 1 320px;margin:0;font-size:14px;line-height:1.45}
+.cookie .acts{display:flex;gap:8px;flex:none}
+.linkbtn{background:none;border:0;padding:0;margin-top:6px;color:var(--mute);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+@media (max-width:900px){.cookie{bottom:88px}}
 .toast{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .toast div{max-width:min(420px,calc(100vw - 32px));padding:12px 16px;border-radius:14px;background:rgba(30,26,46,.95);border:1px solid rgba(167,139,250,.5);box-shadow:0 0 30px rgba(139,92,246,.35);font-weight:700;animation:pop .35s ease-out}
 .toast div em{font-style:normal;color:var(--acc3);font-family:Unbounded,sans-serif}
@@ -210,7 +215,7 @@ svg text{font-family:Manrope,sans-serif}
 [data-mode=light] .side{background:rgba(255,255,255,.85)!important}
 [data-mode=light] .card{box-shadow:0 1px 2px rgba(60,30,120,.06),0 8px 24px rgba(60,30,120,.06)}
 [data-mode=light] .hero{background:linear-gradient(135deg,#e9defd,#f6f1ff)}
-[data-mode=light] .results:not(:empty),[data-mode=light] .pop,[data-mode=light] .modal .card,[data-mode=light] .toast div{background:#fff;color:var(--ink)}
+[data-mode=light] .results:not(:empty),[data-mode=light] .pop,[data-mode=light] .modal .card,[data-mode=light] .toast div,[data-mode=light] .cookie{background:#fff;color:var(--ink)}
 [data-mode=light] .bnav{background:rgba(255,255,255,.94)}
 [data-mode=light] .phone{background:#e8e2f5;box-shadow:0 20px 40px rgba(60,30,120,.15)}
 [data-mode=light] .phone .scr,[data-mode=light] .file{background:#fff}
@@ -270,6 +275,12 @@ svg text{font-family:Manrope,sans-serif}
 .steps2 li>span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--edge);font-weight:800;color:var(--lav)}
 .steps2 li.ok>span{background:var(--acc);border-color:var(--acc);color:#fff}
 .steps2 svg{width:16px;height:16px}
+.howto{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.howto>li{display:flex;gap:14px;align-items:flex-start}
+.howto .hn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:800}
+.howto>li>div>b{display:block;margin:6px 0 6px;font-size:16px}.bnav .nav span{white-space:nowrap}
+.howto ul{padding-left:18px;margin:6px 0 0}.howto li li{margin:4px 0}
+@media (max-width:900px){.howto{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.steps2{grid-template-columns:minmax(0,1fr)}.steps2 li{flex-direction:row}}
 .about p,.about li{color:var(--ink)}
 .about ul{padding-left:20px;margin:0}
@@ -484,7 +495,7 @@ function award(key,xp,label){
   checkBadges();save();return true;
 }
 function answer(ok){S.ans.t++;if(ok){S.ans.c++;S.combo++;S.bestCombo=Math.max(S.bestCombo,S.combo)}else S.combo=0;checkBadges();save()}
-function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b[0])&&b[3](S)){S.badges.push(b[0]);setTimeout(()=>toast(`Бейдж открыт: <em>${b[1]}</em>`),300)}})}
+function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b[0])&&b[3](S)){S.badges.push(b[0]);ga('badge_earned',{badge_id:b[0]});setTimeout(()=>toast(`Бейдж открыт: <em>${b[1]}</em>`),300)}})}
 
 /* ===== Пароль ===== */
 const COMMON=['123456','12345678','123456789','1234567890','12345','1234','111111','000000','123123','654321','qwerty','qwerty123','qwertyuiop','1q2w3e','1q2w3e4r','password','password1','iloveyou','admin','abc123','йцукен','asdfgh','zxcvbn','11111111','777777','666666'];
@@ -507,13 +518,13 @@ const LV=[['Слабый','var(--bad)'],['Средний','var(--warn)'],['Си�
 
 /* ===== Роутинг и интерфейс ===== */
 const UI={tab:'brief',t:{},q:{},pw:'',nick:'',pop:null};
-const NAV=[['hq','Главная','home'],['missions','Миссии','target'],['progress','Достижения','award'],['profile','Профиль','user'],['about','О нас и проекте','help']];
-const route=()=>{const h=location.hash.slice(1);if(h==='badges')return 'progress';return/^m[1-5]$/.test(h)||['hq','missions','progress','profile','about'].includes(h)?h:'hq'};
+const NAV=[['hq','Главная','home'],['missions','Миссии','target'],['progress','Достижения','award'],['profile','Профиль','user'],['help','Как пользоваться','help'],['about','О нас','users']];
+const route=()=>{const h=location.hash.slice(1);if(h==='badges')return 'progress';return/^m[1-5]$/.test(h)||['hq','missions','progress','profile','help','about'].includes(h)?h:'hq'};
 function chrome(){
   const r=route(),act=r[0]==='m'&&r!=='missions'?'missions':r;
   const nav=NAV.map(([k,t,i])=>`<a class="nav ${act===k?'on':''}" href="#${k}">${ic(i)}<span>${t}</span></a>`).join('');
   document.getElementById('side').innerHTML=`<div class="logo">${ic('shield')}CyberSafe School</div>${nav}<div class="help"><b>Нужна помощь?</b>Если тебя что-то напугало в сети, расскажи родителям или учителю. Это нормально.</div>`;
-  document.getElementById('bnav').innerHTML=nav.replace('<span>О нас и проекте</span>','<span>О нас</span>');
+  document.getElementById('bnav').innerHTML=nav.replace('<span>Как пользоваться</span>','<span>Помощь</span>');
   const ri=rankOf(S.xp);
   document.getElementById('chipRank').innerHTML=`${ic('zap')}<span>${S.xp} XP · ${RANKS[ri][0]}</span>`;
   const lm=document.documentElement.dataset.mode==='light';const mb=document.getElementById('modeBtn');mb.innerHTML=ic(lm?'moon':'sun');mb.title=lm?'Тёмная тема':'Светлая тема';
@@ -522,7 +533,7 @@ function chrome(){
 function render(){
   chrome();const r=route(),v=document.getElementById('view');
   if(r[0]==='m'&&r!=='missions'&&unlocked(+r[1])&&S.last!==+r[1]){S.last=+r[1];save()}
-  v.innerHTML=r==='hq'?hq():r==='missions'?missions():r==='progress'?progressPage():r==='profile'?profile():r==='about'?about():mission(+r[1]);
+  v.innerHTML=r==='hq'?hq():r==='missions'?missions():r==='progress'?progressPage():r==='profile'?profile():r==='help'?howto():r==='about'?about():mission(+r[1]);
   if(r==='hq')drawHQ();
 }
 const sec=(h,body,cls='')=>`<section class="card ${cls}">${h?`<div class="hd"><h2>${h}</h2></div>`:''}${body}</section>`;
@@ -661,36 +672,47 @@ function progressPage(){
     <section class="card"><div class="hd"><h2>Звания</h2></div><ul class="ranks">${RANKS.map((r,i)=>`<li class="${i===ri?'me':''}"><span>${i+1}. ${r[0]}</span><span>${r[1]} XP</span></li>`).join('')}</ul></section>
   </div>${badges()}`;
 }
-const SURVEY=[
-['Насколько интересна кибербезопасность',51,[['Очень интересна',40],['Иногда интересна',7],['Почти не интересна',3],['Совсем не интересна',1]]],
-['Какой формат обучения нравится больше',51,[['Разбор реальных ситуаций',17],['Интерактивные задания',13],['Короткие материалы и статьи',11],['Обучающие игры',9],['Видеоуроки',1]]],
-['Хочешь принимать решения и видеть последствия?',51,[['Да',41],['Возможно',8],['Нет',2]]],
-['Что мотивировало бы продолжать',51,[['Видеть свой прогресс',27],['Новые уровни',12],['Новые знания',12],['Баллы и достижения',10],['Ежедневные задания',10],['Соревнования',4]]],
-['Какие темы важнее всего',51,[['Безопасность соцсетей',26],['Вирусы и вредоносные программы',19],['Мошенничество и фишинг',15],['Защита личных данных',11],['Надёжные пароли',10],['Безопасная работа с ИИ',8]]],
-['Чего не хватает учебным сайтам',51,[['Интерактивности',25],['Примеров из жизни',15],['Практических заданий',15],['Современного дизайна',12],['Простых объяснений',11],['Игровых механик',5]]],
-['Что интереснее всего попробовать',30,[['Квиз',22],['Квест с уровнями и достижениями',8],['Симулятор мошеннических сообщений',0],['Игра с цифровыми ситуациями',0]]],
-['С какими угрозами уже сталкивались',21,[['Подозрительные ссылки и сообщения',17],['Попытки взлома аккаунтов',11],['Поддельные сайты',11],['Интернет-мошенничество',10],['Не сталкивались',2]]],
-['Нужно ли объяснение ошибок',21,[['Да, подробное',11],['Да, короткое',6],['Только по запросу',4]]],
-['Какую функцию добавить',21,[['Профиль с достижениями',6],['Таблица лидеров',6],['Виртуальный помощник',3],['Подсказки',2],['Свои задания',2],['Другое',2]]]];
-const pct=(n,t)=>(Math.round(n/t*1000)/10).toString().replace('.',',')+'%';
-const TEAM=[['Рустам','Исследование и источники'],['Алтынай','Дизайн'],['Алина','Дизайн'],['Айдын','Фронтенд'],['Нурадиль','Бэкенд (Django)']];
-function about(){return `<div class="about" style="max-width:1100px"><h1>О нас и проекте</h1><p class="muted" style="margin:6px 0 20px">CyberSafe School — учебная платформа по цифровой безопасности для школьников. Пять миссий: пароли, фишинг, соцсети, цифровой след и вредоносное ПО.</p>
+const TEAM=[['Рустам','Исследование и источники, фронтенд'],['Алтынай','Дизайн'],['Алина','Дизайн'],['Айдын','Фронтенд и бэкенд'],['Нурадиль','Бэкенд']];
+function about(){return `<div class="about" style="max-width:1100px"><h1>О нас</h1><p class="muted" style="margin:6px 0 20px">Мы команда школьников, которая сделала CyberSafe School: учебную платформу по цифровой безопасности для подростков.</p>
   <section class="card"><div class="hd"><h2>Команда</h2></div><div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">${TEAM.map(t=>`<div style="display:flex;gap:12px;align-items:flex-start"><span class="ava" style="width:44px;height:44px;flex:none;font-size:15px">${t[0][0]}</span><div><b>${t[0]}</b><div class="muted small">${t[1]}</div></div></div>`).join('')}</div></section>
-  <section class="card" style="margin-top:16px"><div class="hd"><h2>Как мы работали</h2></div><ol class="steps2">${[['Опрос','Спросили 51 школьника, что им интересно и чего не хватает в учебных сайтах.',1],['Исследование','5 тем: теория, тренажёр, квиз и источники к каждой (Kaspersky, NIST, Google, ЦИФРАтека и другие).',1],['Механика','Решения с последствиями, квизы с пояснениями, прогресс и достижения, по итогам опроса.',1],['Прототип','Рабочая версия сайта, которую ты сейчас открыл.',1],['Проверка','Второй опрос и тестирование на школьниках идут прямо сейчас.',0]].map((x,i)=>`<li class="${x[2]?'ok':''}"><span>${x[2]?ic('check'):i+1}</span><div><b>${x[0]}</b><div class="muted small">${x[1]}</div></div></li>`).join('')}</ol></section>
-  <section class="card" style="margin-top:16px"><div class="hd"><h2>Что показал опрос</h2><span class="muted small">51 школьник</span></div><p class="note" style="margin:0 0 14px">Где можно было выбрать несколько ответов, сумма больше 100%. Часть вопросов задавали не всем, у них указано число ответивших.</p><div class="theory">${SURVEY.map(q=>{const mx=Math.max(...q[2].map(o=>o[1]));return `<div><h3 style="color:var(--ink);margin-bottom:10px">${q[0]}${q[1]!==51?` <span class="note" style="font-family:Manrope;font-weight:600">· ответили ${q[1]}</span>`:''}</h3>${q[2].map(o=>`<div class="mrow"><span>${o[0]}</span><b style="color:${o[1]===mx?'var(--lav)':'var(--mute)'}">${o[1]} · ${pct(o[1],q[1])}</b><div class="bar"><i style="width:${o[1]/q[1]*100}%;${o[1]===mx?'':'background:rgba(167,139,250,.45);box-shadow:none'}"></i></div></div>`).join('')}</div>`}).join('')}</div>
-  <p class="note" style="margin:12px 0 0">В открытых вопросах просили больше жизненных ситуаций, работу над ошибками, понятные инструкции, чат с ИИ, модуль для всей семьи, сценарий, где мошенник выманивает информацию, соревнования между участниками и практику на виртуальной машине с Linux.</p></section>
-  <section class="card" style="margin-top:16px"><div class="hd"><h2>Что мы сделали по итогам</h2></div><div class="theory">
-   <div><b>Ситуации и последствия</b><p class="muted small">80% хотят принимать решения и видеть последствия, разбор реальных ситуаций — самый популярный формат (33%). Поэтому в тренажёрах сообщения из чатов, «крючки» мошенников и файлы, а после каждого выбора объясняется, что случилось бы.</p></div>
-   <div><b>Квизы с пояснениями</b><p class="muted small">Квиз выбрали 73%, а 81% хотят объяснение ошибок. Поэтому после каждого ответа видно, почему он верный или нет.</p></div>
-   <div><b>Видимый прогресс</b><p class="muted small">Видеть свой прогресс хотят 53% — это главный мотив продолжать. Отсюда опыт, звания, раздел «Достижения» и кибер-ядро, которое разгорается с каждой миссией.</p></div>
-   <div><b>Интерактивность</b><p class="muted small">Учебным сайтам не хватает интерактивности, практики и простых объяснений. Почти всё на сайте нажимается: проверка пароля, симулятор фишинга, раскладка данных по зонам.</p></div>
-  </div><p class="note" style="margin:10px 0 0">Пароли выбирали реже других тем (10 из 51), но это база для остальной защиты, поэтому пароли — первая миссия. Таблицу лидеров просили 6 из 21 ответивших, она появится, когда подключим сервер.</p></section>
-  <div class="theory" style="margin-top:16px">
-  <section class="card wide"><h3>Твои данные</h3><p>Регистрация не нужна. Прогресс хранится только в твоём браузере и никуда не отправляется. Пароли в проверке тоже не покидают твоё устройство.</p></section>
-  
-  <section class="card wide callout"><h3>Родителям и учителям</h3><p>Каждую миссию можно разобрать на одном уроке: прочитать брифинг вместе, пройти тренажёр всем классом и обсудить ошибки. Проверять пароли детей напрямую не нужно, полезнее один раз вместе разобрать правила и включить двухфакторную проверку.</p></section>
-  </div><details class="more"><summary>Подробнее о проекте</summary><ul><li>Версия: прототип, декабрь 2026.</li><li>Источники к каждой миссии указаны на вкладке «Источники».</li><li>Прогресс хранится только в браузере, сервер пока не подключён.</li><li>Сайт создан командой при частичной поддержке ИИ.</li></ul></details></div>`}
-
+</div>`}
+const HOWTO=[
+['Начни с главной','Там видно твоё звание, опыт и миссию, которая ждёт тебя дальше. Кнопка «Начать уроки» или «Продолжить урок» сразу откроет нужный урок.'],
+['Проходи миссии по порядку','Их пять: пароли, фишинг, личные границы в соцсетях, цифровой след и вредоносные программы. Следующая миссия открывается, когда ты сдашь квиз предыдущей хотя бы на 60%.'],
+['В каждой миссии четыре вкладки','<ul style="margin:6px 0 0"><li><b>Брифинг</b>: короткая теория. Дочитай и нажми «Я прочитал».</li><li><b>Тренажёр</b>: реальные ситуации. Выбирай, как поступить, и смотри, к чему это приведёт.</li><li><b>Квиз</b>: вопросы с пояснением после каждого ответа. Пересдавать можно сколько угодно.</li><li><b>Источники</b>: откуда взяты факты.</li></ul>'],
+['Зарабатывай опыт','За каждое действие начисляется XP. С опытом растёт звание: от Новичка до Кибер-эксперта. За особые успехи открываются бейджи. Всё это собрано в разделе «Достижения».'],
+['Настрой профиль','Укажи имя или ник, фамилия не нужна. Там же можно сбросить прогресс и начать заново.'],
+['Выбери тему','Кнопка с солнцем или луной вверху переключает светлое и тёмное оформление.']];
+function howto(){return `<div class="about" style="max-width:1100px"><h1>Как пользоваться</h1><p class="muted" style="margin:6px 0 20px">Шесть шагов, чтобы разобраться с сайтом.</p>
+  <ol class="howto">${HOWTO.map((x,i)=>`<li class="card"><span class="hn">${i+1}</span><div><b>${x[0]}</b><div class="muted">${x[1]}</div></div></li>`).join('')}</ol>
+  <p class="note" style="margin:16px 0 0">Сайт создан командой при частичной поддержке ИИ.</p><button class="linkbtn" data-act="cookies">Изменить выбор по cookie</button>
+</div>`}
+/* ===== Google Analytics (только после согласия) ===== */
+const GA_ID='G-RY1KYDJ6V1',CKEY='cybersafe-consent';
+let gaOn=false;
+const consent=()=>{try{return localStorage.getItem(CKEY)}catch(e){return null}};
+function gaLoad(){
+  if(gaOn)return;gaOn=true;
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  gtag('js',new Date());gtag('config',GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+  const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc);
+  gaPage();
+}
+function ga(name,params){if(gaOn&&consent()==='granted')try{gtag('event',name,params||{})}catch(e){}}
+function gaPage(){const r=route(),mm=/^m[1-5]$/.test(r)?M[+r[1]-1]:null;
+  const t=mm?`Миссия ${mm.id}: ${mm.title}`:({hq:'Главная',missions:'Миссии',progress:'Достижения',profile:'Профиль',help:'Как пользоваться',about:'О нас'})[r]||r;
+  ga('page_view',{page_title:t,page_location:location.origin+location.pathname+'#'+r});
+  if(mm)ga('mission_start',{mission_id:mm.id})}
+function cookieBar(show){let b=document.getElementById('cookie');
+  if(!show){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='cookie';b.className='cookie';b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookie');document.body.appendChild(b)}
+  b.innerHTML='<p>Мы используем Google Analytics, чтобы понять, какие разделы полезны и что улучшить. Для этого сайт сохраняет cookie. Твой ник и ответы в квизах не передаются.</p><div class="acts"><button class="btn" data-act="ck-yes">Разрешить</button><button class="btn ghost" data-act="ck-no">Отказаться</button></div>'}
+function setConsent(v){try{localStorage.setItem(CKEY,v)}catch(e){}cookieBar(false);
+  if(v==='granted')gaLoad();
+  else{if(gaOn)try{gtag('consent','update',{analytics_storage:'denied'})}catch(e){}
+    document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>/^_ga/.test(n)).forEach(n=>{const h=location.hostname;[h,'.'+h].forEach(d=>document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain='+d);document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'})}}
+function gaInit(){const c=consent();if(c==='granted')gaLoad();else if(c!=='denied')cookieBar(true)}
 /* ===== События ===== */
 const curM=()=>{const r=route();return r[0]==='m'&&r!=='missions'?M[+r[1]-1]:null};
 document.addEventListener('click',e=>{
@@ -709,9 +731,12 @@ document.addEventListener('click',e=>{
   if(a==='read'&&m){award(`m${m.id}:brief`,XP.brief,`Брифинг «${m.title}»`);UI.tab='trainer';render();window.scrollTo({top:0});return}
   if(a==='tnext'&&m){const R=rnd(m);R.res.push(R.ok);R.i++;R.pick=null;if(R.i>=m.trainer.items.length){S.tdone[m.id]=1;award(`m${m.id}:tdone`,XP.tdone,`Тренажёр «${m.trainer.title}» пройден`);checkBadges();save()}render();return}
   if(a==='tagain'&&m){UI.t[m.id]={i:0,res:[]};render();return}
-  if(a==='qnext'&&m){const Q=UI.q[m.id];Q.res.push(Q.pick===m.quiz[Q.i][2]);Q.i++;Q.pick=null;if(Q.i>=m.quiz.length){const c=Q.res.filter(Boolean).length;const was=S.qbest[m.id]||0;S.qbest[m.id]=Math.max(was,c);if(c===m.quiz.length)award(`m${m.id}:perfect`,XP.perfect,'Квиз без ошибок');if(c>=passN(m)&&was<passN(m)&&M[m.id])setTimeout(()=>toast(`Открыта миссия <em>${m.id+1}</em>`),600);checkBadges();save()}render();return}
+  if(a==='qnext'&&m){const Q=UI.q[m.id];Q.res.push(Q.pick===m.quiz[Q.i][2]);Q.i++;Q.pick=null;if(Q.i>=m.quiz.length){const c=Q.res.filter(Boolean).length;const was=S.qbest[m.id]||0;S.qbest[m.id]=Math.max(was,c);ga('quiz_complete',{mission_id:m.id,score_percent:Math.round(c/m.quiz.length*100),passed:c>=passN(m)});if(c===m.quiz.length)award(`m${m.id}:perfect`,XP.perfect,'Квиз без ошибок');if(c>=passN(m)&&was<passN(m)&&M[m.id])setTimeout(()=>toast(`Открыта миссия <em>${m.id+1}</em>`),600);checkBadges();save()}render();return}
   if(a==='qagain'&&m){UI.q[m.id]={i:0,res:[],pick:null};render();return}
   if(a==='ask'){document.getElementById('rst').innerHTML=`<p class="small" style="margin:6px 0 10px">Весь опыт, бейджи и ответы удалятся. Точно?</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="reset">Да, сбросить</button><button class="btn ghost" data-act="noreset">Отмена</button></div>`;return}
+  if(a==='ck-yes'){setConsent('granted');return}
+  if(a==='ck-no'){setConsent('denied');return}
+  if(a==='cookies'){cookieBar(true);return}
   if(a==='noreset'){render();return}
   if(a==='reset'){S=fresh();UI.t={};UI.q={};save();toast('Прогресс сброшен');location.hash='hq';render();return}
 });
@@ -724,9 +749,9 @@ document.addEventListener('input',e=>{
     res.innerHTML=hits.length?hits.slice(0,6).map(([m,s])=>`<button data-go="m${m.id}" data-tab="brief">${m.title}<small>${esc(s)}</small></button>`).join(''):'<button disabled>Ничего не нашлось<small>Попробуй «пароль», «QR-код» или «майнер»</small></button>'}
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.search')){const r=document.getElementById('res');if(r)r.innerHTML=''}});
-window.addEventListener('hashchange',()=>{if(!UI.keep)UI.tab='brief';UI.keep=false;UI.pop=null;document.getElementById('q').value='';document.getElementById('res').innerHTML='';render();window.scrollTo({top:0})});
+window.addEventListener('hashchange',()=>{if(!UI.keep)UI.tab='brief';UI.keep=false;UI.pop=null;document.getElementById('q').value='';document.getElementById('res').innerHTML='';render();window.scrollTo({top:0});gaPage()});
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{try{if(localStorage.getItem('cybersafe-mode')==='light')document.documentElement.dataset.mode='light'}catch(e){}load(d);render()};
+const start=d=>{try{if(localStorage.getItem('cybersafe-mode')==='light')document.documentElement.dataset.mode='light'}catch(e){}load(d);render();gaInit()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
