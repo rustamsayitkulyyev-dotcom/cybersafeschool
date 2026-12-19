@@ -695,15 +695,19 @@ function gaLoad(){
   if(gaOn)return;gaOn=true;
   window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
   gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  gtag('js',new Date());gtag('config',GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+  const pg=gaPageInfo();
+  gtag('js',new Date());gtag('config',GA_ID,{page_title:pg.title,page_location:pg.loc,allow_google_signals:false,allow_ad_personalization_signals:false});
   const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc);
-  gaPage();
+  if(pg.mission)ga('mission_start',{mission_id:pg.mission});
 }
 function ga(name,params){if(gaOn&&consent()==='granted')try{gtag('event',name,params||{})}catch(e){}}
-function gaPage(){const r=route(),mm=/^m[1-5]$/.test(r)?M[+r[1]-1]:null;
+function gaPageInfo(){const r=route(),mm=/^m[1-5]$/.test(r)?M[+r[1]-1]:null;
   const t=mm?`Миссия ${mm.id}: ${mm.title}`:({hq:'Главная',missions:'Миссии',progress:'Достижения',profile:'Профиль',help:'Как пользоваться',about:'О нас'})[r]||r;
-  ga('page_view',{page_title:t,page_location:location.origin+location.pathname+'#'+r});
-  if(mm)ga('mission_start',{mission_id:mm.id})}
+  return {title:t,loc:location.origin+location.pathname+'#'+r,mission:mm?mm.id:0}}
+/* Первый просмотр отправляет сам тег Google (config), дальше — вручную при смене раздела. */
+function gaPage(){const pg=gaPageInfo();
+  ga('page_view',{page_title:pg.title,page_location:pg.loc});
+  if(pg.mission)ga('mission_start',{mission_id:pg.mission})}
 function cookieBar(show){let b=document.getElementById('cookie');
   if(!show){if(b)b.remove();return}
   if(!b){b=document.createElement('div');b.id='cookie';b.className='cookie';b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookie');document.body.appendChild(b)}
