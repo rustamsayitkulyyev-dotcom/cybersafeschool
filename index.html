@@ -531,6 +531,7 @@ function chrome(){
   const nm=S.name.trim()||'Агент';document.getElementById('ava').textContent=nm[0].toUpperCase();
 }
 function render(){
+  try{const pt=gaPageInfo().title;document.title=pt==='Главная'?'CyberSafe School':pt+' — CyberSafe School'}catch(e){}
   chrome();const r=route(),v=document.getElementById('view');
   if(r[0]==='m'&&r!=='missions'&&unlocked(+r[1])&&S.last!==+r[1]){S.last=+r[1];save()}
   v.innerHTML=r==='hq'?hq():r==='missions'?missions():r==='progress'?progressPage():r==='profile'?profile():r==='help'?howto():r==='about'?about():mission(+r[1]);
@@ -696,7 +697,7 @@ function gaLoad(){
   window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
   gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
   const pg=gaPageInfo();
-  gtag('js',new Date());gtag('config',GA_ID,{page_title:pg.title,page_location:pg.loc,allow_google_signals:false,allow_ad_personalization_signals:false});
+  gtag('js',new Date());gtag('config',GA_ID,{page_location:pg.loc,allow_google_signals:false,allow_ad_personalization_signals:false});
   const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc);
   if(pg.mission)ga('mission_start',{mission_id:pg.mission});
 }
@@ -704,9 +705,10 @@ function ga(name,params){if(gaOn&&consent()==='granted')try{gtag('event',name,pa
 function gaPageInfo(){const r=route(),mm=/^m[1-5]$/.test(r)?M[+r[1]-1]:null;
   const t=mm?`Миссия ${mm.id}: ${mm.title}`:({hq:'Главная',missions:'Миссии',progress:'Достижения',profile:'Профиль',help:'Как пользоваться',about:'О нас'})[r]||r;
   return {title:t,loc:location.origin+location.pathname+'#'+r,mission:mm?mm.id:0}}
-/* Первый просмотр отправляет сам тег Google (config), дальше — вручную при смене раздела. */
+/* Первый просмотр отправляет сам тег Google (config), дальше — вручную при смене раздела.
+   Название раздела берётся из заголовка вкладки, его ставит render(). */
 function gaPage(){const pg=gaPageInfo();
-  ga('page_view',{page_title:pg.title,page_location:pg.loc});
+  ga('page_view',{page_title:document.title,page_location:pg.loc});
   if(pg.mission)ga('mission_start',{mission_id:pg.mission})}
 function cookieBar(show){let b=document.getElementById('cookie');
   if(!show){if(b)b.remove();return}
